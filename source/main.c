@@ -35,10 +35,8 @@ static sound *snd_scroll, *snd_confirm, *snd_cancel;
 static bool power_off, reset_pressed;
 
 static void on_power(void) { power_off = true; }
-static void on_reset(u32 irq, void *ctx)
+static void on_reset(void)
 {
-    (void)irq;
-    (void)ctx;
     reset_pressed = true;
 }
 static void on_wpad_power(s32 chan) { (void)chan; power_off = true; }

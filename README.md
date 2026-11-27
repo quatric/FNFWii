@@ -27,7 +27,7 @@ on the computer.
 
 ## Building
 
-You need devkitPPC and libogc, plus the `ppc-libvorbisidec` and `ppc-libogg` portlibs.
+You need devkitPPC and libogc2, plus the `ppc-libvorbisidec` and `ppc-libogg` portlibs.
 
 ```sh
 git clone --recursive https://github.com/quatric/FNFWii.git
