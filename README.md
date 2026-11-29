@@ -65,3 +65,11 @@ scripts/autotest.sh test/out/bopeebo test/bopeebo.txt
 ## Credits
 
 Friday Night Funkin' is by The Funkin' Crew Inc. This port is not affiliated with them.
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S
