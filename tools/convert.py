@@ -292,6 +292,13 @@ def convert_characters(reg):
             "deathCameraZoom": death.get("cameraZoom", 1.0) or 1.0,
             "anims": anims,
         }
+        if cid == "nene":
+            # Nene stands on the A.B.O.T. speaker, which nene.hxc adds as stage props
+            sysr = reg.use("characters/abot/abotSystem", anims=[{"prefix": "", "animType": "framelabel"}])
+            bg = reg.use("characters/abot/stereoBG")
+            if sysr and bg:
+                c["abot"] = {"atlas": sysr[0], "bg": bg[0],
+                             "anims": [{"name": "idle", "key": sysr[1][0], "fps": 24, "loop": False, "offsets": [0, 0]}]}
         jsave(os.path.join(OUT, "chars/%s.json" % cid), c)
         out[cid] = c
     print("characters: %d" % len(out))

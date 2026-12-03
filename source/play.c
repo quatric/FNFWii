@@ -743,7 +743,10 @@ static void reset_song_state(void)
         stage_place(&P.st, &P.bf);
     }
     if (P.dad.loaded) stage_place(&P.st, &P.dad);
-    if (P.gf.loaded) stage_place(&P.st, &P.gf);
+    if (P.gf.loaded) {
+        stage_place(&P.st, &P.gf);
+        stage_add_abot(&P.st, &P.gf);
+    }
     /* the camera starts on the opponent (after placing, which sets the focus points) */
     character *c = P.dad.loaded ? &P.dad : &P.bf;
     P.follow_x = c->focus_x;

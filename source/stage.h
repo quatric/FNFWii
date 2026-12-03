@@ -69,6 +69,7 @@ bool stage_load(stage *s, const char *id);
 void stage_free(stage *s);
 /* Positions a character from the stage data (Stage.addCharacter). */
 void stage_place(stage *s, character *c);
+void stage_add_abot(stage *s, character *c);
 void stage_step(stage *s, int step);
 void stage_update(stage *s, float dt);
 stage_prop *stage_find_prop(stage *s, const char *name);

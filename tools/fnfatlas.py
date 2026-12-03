@@ -378,7 +378,10 @@ class AnimateAtlas:
             self.sheets.append(sheet)
             for s in sm["ATLAS"]["SPRITES"]:
                 sp = s["SPRITE"]
-                self.sprites[str(sp["name"])] = (sheet, sp["x"], sp["y"], sp["w"], sp["h"], bool(sp.get("rotated")), res)
+                rot = bool(sp.get("rotated"))
+                # w/h are the stored (rotated) size; keep the logical one, like the Sparrow loader
+                w, h = (sp["h"], sp["w"]) if rot else (sp["w"], sp["h"])
+                self.sprites[str(sp["name"])] = (sheet, sp["x"], sp["y"], w, h, rot, res)
             n += 1
 
     # -- frame lookup

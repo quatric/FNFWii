@@ -311,6 +311,47 @@ void stage_place(stage *s, character *c)
     c->z = s->pos[k].z;
 }
 
+/* nene.hxc: the speaker Nene stands on (without its visualizer and eyes) */
+void stage_add_abot(stage *s, character *c)
+{
+    if (!c->loaded || stage_find_prop(s, "abot")) return; /* placing repeats on restart */
+    char rel[96];
+    snprintf(rel, sizeof(rel), "chars/%s.json", c->id);
+    cJSON *j = fs_json(rel);
+    cJSON *ab = cJSON_GetObjectItem(j, "abot");
+    if (ab) {
+        s->props = realloc(s->props, (s->nprops + 2) * sizeof(stage_prop));
+        float ax = c->spr.x - 95, ay = c->spr.y + 384;
+        for (int k = 0; k < 2; k++) {
+            stage_prop *q = &s->props[s->nprops];
+            memset(q, 0, sizeof(*q));
+            sprite_init(&q->spr);
+            const char *atl = jstr(ab, k ? "bg" : "atlas", NULL);
+            if (!atl || !sprite_load(&q->spr, atl)) {
+                sprite_free(&q->spr);
+                continue;
+            }
+            if (!k) {
+                sprite_add_anims_json(&q->spr, cJSON_GetObjectItem(ab, "anims"), atl);
+                q->spr.use_anim_offsets = true;
+                q->danceEvery = 1;
+                sprite_play(&q->spr, "idle", false);
+            }
+            q->spr.scale_x = q->spr.scale_y = 1;
+            sprite_update_hitbox(&q->spr);
+            q->spr.x = k ? ax + 150 : ax;
+            q->spr.y = k ? ay + 30 : ay;
+            q->spr.sf_x = c->spr.sf_x;
+            q->spr.sf_y = c->spr.sf_y;
+            q->spr.alpha = 1;
+            q->z = c->z - (k ? 18 : 10);
+            strncpy(q->name, k ? "abotBG" : "abot", sizeof(q->name) - 1);
+            s->nprops++;
+        }
+    }
+    cJSON_Delete(j);
+}
+
 void stage_step(stage *s, int step)
 {
     for (int i = 0; i < s->nprops; i++) {
