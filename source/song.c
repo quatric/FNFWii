@@ -80,6 +80,12 @@ bool song_load_meta(song *s, const char *id, const char *variation)
     const char *ovc = cJSON_IsArray(ov) && cJSON_GetArraySize(ov) > 0 ? cJSON_GetArrayItem(ov, 0)->valuestring : s->opponent;
     snprintf(base, sizeof(base), "Voices-%s", pvc);
     pick_audio(s->player_voice, sizeof(s->player_voice), id, base, var);
+    /* "pico-playable" has no vocals of its own: they are Voices-pico */
+    char *pl = strstr(base, "-playable");
+    if (!s->player_voice[0] && pl) {
+        *pl = 0;
+        pick_audio(s->player_voice, sizeof(s->player_voice), id, base, var);
+    }
     snprintf(base, sizeof(base), "Voices-%s", ovc);
     pick_audio(s->opp_voice, sizeof(s->opp_voice), id, base, var);
     if (!s->player_voice[0] && !s->opp_voice[0]) pick_audio(s->player_voice, sizeof(s->player_voice), id, "Voices", var);

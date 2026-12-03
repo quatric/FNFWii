@@ -636,8 +636,10 @@ static void run_event(const song_event *e)
         camera_zoom(z, jnum(v, "duration", 4), ease, !strcmp(jstr(v, "mode", "stage"), "direct"));
     } else if (!strcmp(e->kind, "SetCameraBop")) {
         P.zoom_rate = (int)jnum(v, "rate", 4);
-        P.bop_intensity = jnum(v, "intensity", 1.015);
-        P.hud_bop_intensity = (P.bop_intensity - 1.0f) * 2.0f;
+        /* intensity is a multiplier of the default 0.015 zoom (0 = no bop) */
+        float inten = (float)jnum(v, "intensity", 1.0);
+        P.bop_intensity = 1.0f + 0.015f * inten;
+        P.hud_bop_intensity = 0.03f * inten;
         P.zoom_rate_offset = (int)jnum(v, "offset", 0);
     } else if (!strcmp(e->kind, "PlayAnimation")) {
         const char *t = jstr(v, "target", "bf");
@@ -940,6 +942,7 @@ static void update_notes(float dt)
             if (P.pos >= n->d->t + n->d->len) {
                 n->holding = false;
                 n->hold_done = true;
+                strum_play(o, n->d->lane, "static", true);
             } else {
                 P.dad.hold_timer = 0;
                 if (!strcmp(sprite_anim_name(&o->strums[n->d->lane]), "confirm") &&
@@ -1034,7 +1037,7 @@ static void update_notes(float dt)
             n->holding = false;
             n->hold_done = true;
             if (l->cover_state[d] == 1) cover_play(l, d, 2);
-            if (opt.botplay) strum_play(l, d, "static", true);
+            strum_play(l, d, (held & (1 << d)) ? "press" : "static", true);
             continue;
         }
         if (opt.botplay || (held & (1 << d))) {
@@ -1048,6 +1051,7 @@ static void update_notes(float dt)
         } else {
             n->holding = false;
             cover_play(l, d, 0);
+            strum_play(l, d, "static", true);
             if (end - P.pos > HOLD_DROP_THRESHOLD) {
                 n->hold_dropped = true;
                 apply_score(0, -1, 0, true);
