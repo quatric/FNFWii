@@ -41,7 +41,10 @@ bool fs_init(const char *argv0)
     return false;
 }
 
-const char *fs_root(void) { return root; }
+const char *fs_root(void)
+{
+    return root;
+}
 
 const char *fs_path(const char *rel)
 {
@@ -223,9 +226,15 @@ u32 parse_color(const char *s, u32 def)
     return def;
 }
 
-float randf(void) { return (rand() & 0xffff) / 65536.0f; }
+float randf(void)
+{
+    return (rand() & 0xffff) / 65536.0f;
+}
 
-double now_ms(void) { return ticks_to_microsecs(gettime()) / 1000.0; }
+double now_ms(void)
+{
+    return ticks_to_microsecs(gettime()) / 1000.0;
+}
 
 char *xstrdup(const char *s)
 {

@@ -9,8 +9,14 @@
 
 static atlas *cache;
 
-static inline u16 rd16(const u8 *p) { return (u16)(p[0] << 8 | p[1]); }
-static inline u32 rd32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
+static inline u16 rd16(const u8 *p)
+{
+    return (u16)(p[0] << 8 | p[1]);
+}
+static inline u32 rd32(const u8 *p)
+{
+    return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3];
+}
 static inline float rdf(const u8 *p)
 {
     u32 v = rd32(p);
@@ -21,7 +27,8 @@ static inline float rdf(const u8 *p)
 
 static void atlas_free(atlas *a)
 {
-    for (int i = 0; i < a->npages; i++) tex_free(&a->pages[i]);
+    for (int i = 0; i < a->npages; i++)
+        tex_free(&a->pages[i]);
     free(a->pages);
     free(a->frames);
     free(a->pieces);
@@ -62,8 +69,10 @@ static atlas *atlas_load(const char *path)
     strncpy(dir, path, sizeof(dir) - 1);
     dir[sizeof(dir) - 1] = 0;
     char *slash = strrchr(dir, '/');
-    if (slash) slash[1] = 0;
-    else dir[0] = 0;
+    if (slash)
+        slash[1] = 0;
+    else
+        dir[0] = 0;
 
     a->pages = calloc(a->npages ? a->npages : 1, sizeof(texture));
     for (int i = 0; i < a->npages; i++) {
@@ -83,7 +92,8 @@ static atlas *atlas_load(const char *path)
         q->v = rd16(p + 4);
         q->uw = rd16(p + 6);
         q->vh = rd16(p + 8);
-        for (int k = 0; k < 6; k++) q->m[k] = rdf(p + 10 + k * 4);
+        for (int k = 0; k < 6; k++)
+            q->m[k] = rdf(p + 10 + k * 4);
         q->color = rd32(p + 34);
     }
     a->frames = malloc(sizeof(atl_frame) * (a->nframes ? a->nframes : 1));
@@ -106,7 +116,8 @@ static atlas *atlas_load(const char *path)
         p += 2;
         a->anims[i].count = n;
         a->anims[i].frames = malloc(sizeof(u16) * (n ? n : 1));
-        for (int k = 0; k < n; k++) a->anims[i].frames[k] = rd16(p + k * 2);
+        for (int k = 0; k < n; k++)
+            a->anims[i].frames[k] = rd16(p + k * 2);
         p += n * 2;
     }
     free(buf);
@@ -152,7 +163,8 @@ size_t atlas_memory(void)
 {
     size_t n = 0;
     for (atlas *a = cache; a; a = a->next)
-        for (int i = 0; i < a->npages; i++) n += a->pages[i].w * a->pages[i].h * 2;
+        for (int i = 0; i < a->npages; i++)
+            n += a->pages[i].w * a->pages[i].h * 2;
     return n;
 }
 
@@ -187,10 +199,14 @@ void atlas_draw_frame(const atlas *a, int frame, const float xf[6], u32 color)
         mat_mul(m, xf, q->m);
         float w = q->uw, h = q->vh;
         float pts[8] = {
-            m[4], m[5],
-            m[0] * w + m[4], m[1] * w + m[5],
-            m[0] * w + m[2] * h + m[4], m[1] * w + m[3] * h + m[5],
-            m[2] * h + m[4], m[3] * h + m[5],
+            m[4],
+            m[5],
+            m[0] * w + m[4],
+            m[1] * w + m[5],
+            m[0] * w + m[2] * h + m[4],
+            m[1] * w + m[3] * h + m[5],
+            m[2] * h + m[4],
+            m[3] * h + m[5],
         };
         float u0 = (float)q->u / t->w, v0 = (float)q->v / t->h;
         float u1 = (float)(q->u + q->uw) / t->w, v1 = (float)(q->v + q->vh) / t->h;

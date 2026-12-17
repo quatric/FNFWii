@@ -14,8 +14,8 @@
 
 /* --- files: every game path is relative to the data folder --- */
 bool fs_init(const char *argv0);
-const char *fs_root(void);          /* e.g. "sd:/apps/FNFWii" */
-const char *fs_path(const char *rel); /* data/<rel>; returns a static buffer (rotating) */
+const char *fs_root(void);                /* e.g. "sd:/apps/FNFWii" */
+const char *fs_path(const char *rel);     /* data/<rel>; returns a static buffer (rotating) */
 const char *fs_app_path(const char *rel); /* <app folder>/<rel> (save file, logs) */
 bool fs_exists(const char *rel);
 void *fs_read(const char *rel, size_t *size); /* malloc'd, NUL-terminated */
@@ -32,8 +32,14 @@ bool jbool(const cJSON *o, const char *k, bool def);
 double jidx(const cJSON *arr, int i, double def);
 
 /* --- maths --- */
-static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
-static inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
+static inline float clampf(float v, float lo, float hi)
+{
+    return v < lo ? lo : v > hi ? hi : v;
+}
+static inline float lerpf(float a, float b, float t)
+{
+    return a + (b - a) * t;
+}
 float ease_apply(const char *name, float t); /* FlxEase by name ("quadOut", "linear", ...) */
 u32 parse_color(const char *s, u32 def);     /* "#RRGGBB" / "0xAARRGGBB" -> RGBA */
 float randf(void);

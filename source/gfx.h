@@ -13,14 +13,14 @@
 typedef struct {
     GXTexObj obj;
     void *data;
-    int w, h;          /* texture size in pixels */
+    int w, h; /* texture size in pixels */
     bool loaded;
 } texture;
 
 typedef struct {
-    float x, y;        /* scroll: the world point at the top-left of the view */
+    float x, y; /* scroll: the world point at the top-left of the view */
     float zoom;
-    float angle;       /* degrees */
+    float angle; /* degrees */
     float shake_x, shake_y;
 } camera;
 
@@ -29,8 +29,8 @@ void gfx_begin(void);
 void gfx_end(void);
 bool gfx_widescreen(void);
 void gfx_set_widescreen(bool on);
-u32  gfx_frame(void);           /* frames drawn so far */
-float gfx_refresh_rate(void);   /* 50 or 60 */
+u32 gfx_frame(void);          /* frames drawn so far */
+float gfx_refresh_rate(void); /* 50 or 60 */
 
 /* Textures in the converter's .tex format (GX tiled data with a small header). */
 bool tex_load(texture *t, const char *path, bool nearest);
@@ -51,7 +51,7 @@ typedef struct {
     float x, y, w, h;
     float angle, ox, oy;
     bool flip_x, flip_y;
-    u32 color;          /* RGBA, multiplied */
+    u32 color; /* RGBA, multiplied */
 } gfx_quad;
 
 void gfx_draw(const gfx_quad *q);
@@ -67,7 +67,10 @@ int gfx_fb_height(void);
 /* Screenshot to a 24-bit BMP (debug builds). */
 bool gfx_screenshot(const char *path);
 
-static inline u32 rgba(int r, int g, int b, int a) { return ((u32)r << 24) | ((u32)g << 16) | ((u32)b << 8) | (u32)a; }
+static inline u32 rgba(int r, int g, int b, int a)
+{
+    return ((u32)r << 24) | ((u32)g << 16) | ((u32)b << 8) | (u32)a;
+}
 static inline u32 rgba_alpha(u32 c, float a)
 {
     int al = (int)((c & 0xff) * a);

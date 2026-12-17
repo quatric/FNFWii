@@ -19,8 +19,14 @@ static texture white_tex;
 static GXTexObj *bound;
 static int vp_x, vp_y, vp_w, vp_h;
 
-bool gfx_widescreen(void) { return widescreen; }
-u32 gfx_frame(void) { return frames; }
+bool gfx_widescreen(void)
+{
+    return widescreen;
+}
+u32 gfx_frame(void)
+{
+    return frames;
+}
 
 float gfx_refresh_rate(void)
 {
@@ -66,7 +72,10 @@ static void make_white(void)
     white_tex.loaded = true;
 }
 
-texture *tex_white(void) { return &white_tex; }
+texture *tex_white(void)
+{
+    return &white_tex;
+}
 
 void gfx_init(void)
 {
@@ -150,8 +159,14 @@ void gfx_request_dump(const char *path)
     strncpy(dump_path, path, sizeof(dump_path) - 1);
 }
 
-int gfx_fb_width(void) { return rmode->fbWidth; }
-int gfx_fb_height(void) { return rmode->xfbHeight; }
+int gfx_fb_width(void)
+{
+    return rmode->fbWidth;
+}
+int gfx_fb_height(void)
+{
+    return rmode->xfbHeight;
+}
 
 void gfx_end(void)
 {
@@ -182,8 +197,10 @@ void gfx_set_additive(bool on)
 {
     /* Textures hold premultiplied colour (tools/convert.py), so blending is
      * ONE / INV_SRC_ALPHA, and vertex colours are premultiplied too. */
-    if (on) GX_SetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-    else GX_SetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    if (on)
+        GX_SetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+    else
+        GX_SetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
 }
 
 void gfx_set_camera(const camera *cam)
@@ -300,7 +317,8 @@ static inline u32 premul(u32 c)
 {
     u32 a = c & 0xff;
     if (a == 0xff) return c;
-    u32 r = ((c >> 24) * a + 127) / 255, g = (((c >> 16) & 0xff) * a + 127) / 255, b = (((c >> 8) & 0xff) * a + 127) / 255;
+    u32 r = ((c >> 24) * a + 127) / 255, g = (((c >> 16) & 0xff) * a + 127) / 255,
+        b = (((c >> 8) & 0xff) * a + 127) / 255;
     return r << 24 | g << 16 | b << 8 | a;
 }
 
@@ -383,7 +401,13 @@ bool gfx_screenshot(const char *path)
     int row = (w * 3 + 3) & ~3;
     u32 size = 54 + row * h;
     u8 hdr[54] = {'B', 'M'};
-    #define LE32(o, v) do { hdr[o] = (v) & 0xff; hdr[o + 1] = ((v) >> 8) & 0xff; hdr[o + 2] = ((v) >> 16) & 0xff; hdr[o + 3] = ((v) >> 24) & 0xff; } while (0)
+#define LE32(o, v)                                                                                                     \
+    do {                                                                                                               \
+        hdr[o] = (v) & 0xff;                                                                                           \
+        hdr[o + 1] = ((v) >> 8) & 0xff;                                                                                \
+        hdr[o + 2] = ((v) >> 16) & 0xff;                                                                               \
+        hdr[o + 3] = ((v) >> 24) & 0xff;                                                                               \
+    } while (0)
     LE32(2, size);
     LE32(10, 54);
     LE32(14, 40);
@@ -392,7 +416,7 @@ bool gfx_screenshot(const char *path)
     hdr[26] = 1;
     hdr[28] = 24;
     LE32(34, (u32)(row * h));
-    #undef LE32
+#undef LE32
     fwrite(hdr, 1, 54, f);
     u8 *line = malloc(row);
     GX_DrawDone();

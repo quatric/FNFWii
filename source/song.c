@@ -45,8 +45,10 @@ bool song_load_meta(song *s, const char *id, const char *variation)
     strncpy(s->variation, variation && variation[0] ? variation : "default", sizeof(s->variation) - 1);
     const char *var = suffix(variation);
     char rel[160];
-    if (var) snprintf(rel, sizeof(rel), "songs/%s/%s-metadata-%s.json", id, id, var);
-    else snprintf(rel, sizeof(rel), "songs/%s/%s-metadata.json", id, id);
+    if (var)
+        snprintf(rel, sizeof(rel), "songs/%s/%s-metadata-%s.json", id, id, var);
+    else
+        snprintf(rel, sizeof(rel), "songs/%s/%s-metadata.json", id, id);
     cJSON *m = fs_json(rel);
     if (!m) return false;
     strncpy(s->name, jstr(m, "songName", id), sizeof(s->name) - 1);
@@ -76,8 +78,10 @@ bool song_load_meta(song *s, const char *id, const char *variation)
     char base[96];
     cJSON *pv = cJSON_GetObjectItem(ch, "playerVocals");
     cJSON *ov = cJSON_GetObjectItem(ch, "opponentVocals");
-    const char *pvc = cJSON_IsArray(pv) && cJSON_GetArraySize(pv) > 0 ? cJSON_GetArrayItem(pv, 0)->valuestring : s->player;
-    const char *ovc = cJSON_IsArray(ov) && cJSON_GetArraySize(ov) > 0 ? cJSON_GetArrayItem(ov, 0)->valuestring : s->opponent;
+    const char *pvc =
+        cJSON_IsArray(pv) && cJSON_GetArraySize(pv) > 0 ? cJSON_GetArrayItem(pv, 0)->valuestring : s->player;
+    const char *ovc =
+        cJSON_IsArray(ov) && cJSON_GetArraySize(ov) > 0 ? cJSON_GetArrayItem(ov, 0)->valuestring : s->opponent;
     snprintf(base, sizeof(base), "Voices-%s", pvc);
     pick_audio(s->player_voice, sizeof(s->player_voice), id, base, var);
     /* "pico-playable" has no vocals of its own: they are Voices-pico */
@@ -88,7 +92,8 @@ bool song_load_meta(song *s, const char *id, const char *variation)
     }
     snprintf(base, sizeof(base), "Voices-%s", ovc);
     pick_audio(s->opp_voice, sizeof(s->opp_voice), id, base, var);
-    if (!s->player_voice[0] && !s->opp_voice[0]) pick_audio(s->player_voice, sizeof(s->player_voice), id, "Voices", var);
+    if (!s->player_voice[0] && !s->opp_voice[0])
+        pick_audio(s->player_voice, sizeof(s->player_voice), id, "Voices", var);
 
     /* time changes */
     cJSON *tcs = cJSON_GetObjectItem(m, "timeChanges");
@@ -124,8 +129,10 @@ bool song_load(song *s, const char *id, const char *variation, const char *diffi
     strncpy(s->difficulty, difficulty, sizeof(s->difficulty) - 1);
     const char *var = suffix(variation);
     char rel[160];
-    if (var) snprintf(rel, sizeof(rel), "songs/%s/%s-chart-%s.json", id, id, var);
-    else snprintf(rel, sizeof(rel), "songs/%s/%s-chart.json", id, id);
+    if (var)
+        snprintf(rel, sizeof(rel), "songs/%s/%s-chart-%s.json", id, id, var);
+    else
+        snprintf(rel, sizeof(rel), "songs/%s/%s-chart.json", id, id);
     cJSON *c = fs_json(rel);
     if (!c) return false;
     s->scroll_speed = jnum(cJSON_GetObjectItem(c, "scrollSpeed"), difficulty, 0);
@@ -196,6 +203,15 @@ double song_beat_at(const song *s, double ms)
     return c->beat + (ms - c->t) / (60000.0 / c->bpm);
 }
 
-double song_bpm_at(const song *s, double ms) { return tc_at(s, ms)->bpm; }
-double song_beat_length(const song *s, double ms) { return 60000.0 / tc_at(s, ms)->bpm; }
-double song_step_length(const song *s, double ms) { return 15000.0 / tc_at(s, ms)->bpm; }
+double song_bpm_at(const song *s, double ms)
+{
+    return tc_at(s, ms)->bpm;
+}
+double song_beat_length(const song *s, double ms)
+{
+    return 60000.0 / tc_at(s, ms)->bpm;
+}
+double song_step_length(const song *s, double ms)
+{
+    return 15000.0 / tc_at(s, ms)->bpm;
+}

@@ -10,26 +10,26 @@
 #include "song.h"
 #include "stage.h"
 
-#define STRUMLINE_SIZE 104.0f
-#define NOTE_SPACING (STRUMLINE_SIZE + 8)
-#define INITIAL_OFFSET (-0.275f * STRUMLINE_SIZE)
-#define NUDGE 2.0f
-#define PIXELS_PER_MS 0.45f
-#define HIT_WINDOW 160.0
-#define STRUMLINE_X_OFFSET 48.0f
-#define STRUMLINE_Y_OFFSET 24.0f
+#define STRUMLINE_SIZE      104.0f
+#define NOTE_SPACING        (STRUMLINE_SIZE + 8)
+#define INITIAL_OFFSET      (-0.275f * STRUMLINE_SIZE)
+#define NUDGE               2.0f
+#define PIXELS_PER_MS       0.45f
+#define HIT_WINDOW          160.0
+#define STRUMLINE_X_OFFSET  48.0f
+#define STRUMLINE_Y_OFFSET  24.0f
 
-#define HEALTH_MAX 2.0f
-#define HEALTH_SICK 0.03f
-#define HEALTH_GOOD 0.015f
-#define HEALTH_BAD 0.0f
-#define HEALTH_SHIT (-0.02f)
+#define HEALTH_MAX          2.0f
+#define HEALTH_SICK         0.03f
+#define HEALTH_GOOD         0.015f
+#define HEALTH_BAD          0.0f
+#define HEALTH_SHIT         (-0.02f)
 #define HEALTH_HOLD_PER_SEC 0.12f
-#define HEALTH_MISS (-0.08f)
-#define HEALTH_GHOST_MISS (-0.08f)
-#define MISS_SCORE (-100)
-#define GHOST_MISS_SCORE (-10)
-#define HOLD_SCORE_PER_SEC 250.0f
+#define HEALTH_MISS         (-0.08f)
+#define HEALTH_GHOST_MISS   (-0.08f)
+#define MISS_SCORE          (-100)
+#define GHOST_MISS_SCORE    (-10)
+#define HOLD_SCORE_PER_SEC  250.0f
 #define HOLD_DROP_THRESHOLD 160.0
 
 static const char *const dir_names[4] = {"left", "down", "up", "right"};
@@ -96,21 +96,23 @@ static void style_load(note_style *ns, const char *id)
         j = fb;
         fb = NULL;
     }
-#define PART(dst, key)                                                     \
-    do {                                                                   \
-        cJSON *e_ = cJSON_GetObjectItem(j, key);                           \
-        if (!e_ || (!cJSON_GetObjectItem(e_, "atlas") && !cJSON_GetObjectItem(e_, "dirs") && \
-                    !cJSON_GetObjectItem(e_, "sound")))                    \
-            e_ = cJSON_GetObjectItem(fb, key);                             \
-        part_load(&(dst), e_);                                             \
+#define PART(dst, key)                                                                                                 \
+    do {                                                                                                               \
+        cJSON *e_ = cJSON_GetObjectItem(j, key);                                                                       \
+        if (!e_ || (!cJSON_GetObjectItem(e_, "atlas") && !cJSON_GetObjectItem(e_, "dirs") &&                           \
+                    !cJSON_GetObjectItem(e_, "sound")))                                                                \
+            e_ = cJSON_GetObjectItem(fb, key);                                                                         \
+        part_load(&(dst), e_);                                                                                         \
     } while (0)
     PART(ns->note, "note");
     PART(ns->strum, "noteStrumline");
     PART(ns->hold, "holdNote");
     static const char *const cd[4] = {"countdownThree", "countdownTwo", "countdownOne", "countdownGo"};
-    for (int i = 0; i < 4; i++) PART(ns->count[i], cd[i]);
+    for (int i = 0; i < 4; i++)
+        PART(ns->count[i], cd[i]);
     static const char *const jd[4] = {"judgementSick", "judgementGood", "judgementBad", "judgementShit"};
-    for (int i = 0; i < 4; i++) PART(ns->judge[i], jd[i]);
+    for (int i = 0; i < 4; i++)
+        PART(ns->judge[i], jd[i]);
     for (int i = 0; i < 10; i++) {
         char k[24];
         snprintf(k, sizeof(k), "comboNumber%d", i);
@@ -125,7 +127,8 @@ static void style_load(note_style *ns, const char *id)
         cJSON *k;
         cJSON_ArrayForEach(k, arr)
         {
-            if (ns->nsplash[d] < 2 && cJSON_IsString(k)) strncpy(ns->splash_keys[d][ns->nsplash[d]++], k->valuestring, 63);
+            if (ns->nsplash[d] < 2 && cJSON_IsString(k))
+                strncpy(ns->splash_keys[d][ns->nsplash[d]++], k->valuestring, 63);
         }
     }
     cJSON *hc = cJSON_GetObjectItem(j, "holdNoteCover");
@@ -152,7 +155,7 @@ static void style_load(note_style *ns, const char *id)
 typedef struct {
     const note_data *d;
     bool hit, missed;
-    bool holding;      /* sustain being held */
+    bool holding; /* sustain being held */
     bool hold_done;
     bool hold_dropped;
 } note_state;
@@ -166,7 +169,7 @@ typedef struct {
     bool pressed[4];
     note_state *notes;
     int n;
-    int first;          /* first note that may still matter */
+    int first; /* first note that may still matter */
     sprite splash[4];
     sprite cover[4];
     int cover_state[4]; /* 0 off, 1 start/hold, 2 end */
@@ -202,7 +205,7 @@ static struct {
     int count_step;
     popup pops[24];
 
-    double pos;           /* conductor position, ms */
+    double pos; /* conductor position, ms */
     bool started, ending, finished;
     int last_step, last_beat;
     int next_event;
@@ -211,12 +214,12 @@ static struct {
 
     float health, health_lerp;
     int score, combo, max_combo, misses;
-    int tally[5];         /* sick good bad shit miss */
+    int tally[5]; /* sick good bad shit miss */
     int total_notes, hit_notes;
 
     /* camera */
     camera cam, hud;
-    float cam_x, cam_y;   /* scroll */
+    float cam_x, cam_y; /* scroll */
     float follow_x, follow_y;
     float tw_from_x, tw_from_y, tw_to_x, tw_to_y, tw_t, tw_dur;
     char tw_ease[24];
@@ -233,7 +236,7 @@ static struct {
     int pause_sel;
     float pause_alpha;
     bool dead;
-    int death_stage;      /* 0 first death, 1 loop, 2 confirm */
+    int death_stage; /* 0 first death, 1 loop, 2 confirm */
     float death_timer;
     bool results;
     float results_t;
@@ -241,7 +244,10 @@ static struct {
     float time;
 } P;
 
-static float strum_xpos(int lane) { return lane * NOTE_SPACING; }
+static float strum_xpos(int lane)
+{
+    return lane * NOTE_SPACING;
+}
 
 /* ------------------------------------------------------------ helpers */
 
@@ -347,8 +353,7 @@ static float note_x(const strumline *l, int lane)
 
 /* ------------------------------------------------------------ scoring */
 
-static void popup_spawn(const style_part *p, bool center, float x, float y, float vx, float vy, float ay,
-                        float delay)
+static void popup_spawn(const style_part *p, bool center, float x, float y, float vx, float vy, float ay, float delay)
 {
     if (!p->atlas[0]) return;
     popup *pp = NULL;
@@ -390,7 +395,8 @@ static void popup_score(int judge, int combo)
             digits[nd++] = c % 10;
             c /= 10;
         } while (c > 0 && nd < 6);
-        while (nd < 3) digits[nd++] = 0;
+        while (nd < 3)
+            digits[nd++] = 0;
         for (int i = 0; i < nd; i++) {
             float x = GAME_W * 0.507f - 36 * (i + 1) - 65;
             popup_spawn(&P.ns.num[digits[i]], false, x, GAME_H * 0.44f, (randf() - 0.5f) * 10, -(130 + rand() % 21),
@@ -481,7 +487,10 @@ static void cover_play(strumline *l, int d, int state)
     s->y = l->y + INITIAL_OFFSET + STRUMLINE_SIZE / 2 + P.ns.cover[d].off[1] - 96;
 }
 
-static void player_vocals(bool on) { music_set_track_volume(1, on ? 1.0f : 0.0f); }
+static void player_vocals(bool on)
+{
+    music_set_track_volume(1, on ? 1.0f : 0.0f);
+}
 
 static void good_hit(note_state *n, double diff)
 {
@@ -646,7 +655,8 @@ static void run_event(const song_event *e)
         const char *anim = jstr(v, "anim", "idle");
         bool force = jbool(v, "force", false);
         character *c = target_char(t);
-        if (c) char_play(c, anim, force, force);
+        if (c)
+            char_play(c, anim, force, force);
         else {
             stage_prop *p = stage_find_prop(&P.st, t);
             if (p) sprite_play(&p->spr, anim, force);
@@ -707,7 +717,8 @@ static void reset_song_state(void)
     P.last_step = (int)floor(song_step_at(&P.s, P.pos)) - 1;
     P.last_beat = P.last_step / 4;
     P.count_step = -1;
-    for (int i = 0; i < 4; i++) P.count_alpha[i] = 0;
+    for (int i = 0; i < 4; i++)
+        P.count_alpha[i] = 0;
     for (int i = 0; i < 2; i++) {
         strumline *l = &P.lines[i];
         for (int k = 0; k < l->n; k++) {
@@ -839,7 +850,8 @@ static bool load_song(void)
         struct mallinfo mi = mallinfo();
         u32 a1 = (u32)SYS_GetArena1Hi() - (u32)SYS_GetArena1Lo(), a2 = (u32)SYS_GetArena2Hi() - (u32)SYS_GetArena2Lo();
         LOG("loaded %s: %d notes, textures %u KB, heap free %u KB, arenas left %u+%u KB", id, P.s.nnotes,
-            (unsigned)(atlas_memory() / 1024), (unsigned)(mi.fordblks / 1024), (unsigned)(a1 / 1024), (unsigned)(a2 / 1024));
+            (unsigned)(atlas_memory() / 1024), (unsigned)(mi.fordblks / 1024), (unsigned)(a1 / 1024),
+            (unsigned)(a2 / 1024));
     }
     autotest_log_state("song %s notes %d tex %uKB", id, P.s.nnotes, (unsigned)(atlas_memory() / 1024));
     reset_song_state();
@@ -851,7 +863,8 @@ static void unload_song(void)
     if (!P.loaded) return;
     music_close();
     sound_stop_all();
-    for (int i = 0; i < 2; i++) line_free(&P.lines[i]);
+    for (int i = 0; i < 2; i++)
+        line_free(&P.lines[i]);
     char_free(&P.bf);
     char_free(&P.dad);
     char_free(&P.gf);
@@ -1049,8 +1062,10 @@ static void update_notes(float dt)
             P.score += (int)(HOLD_SCORE_PER_SEC * dt + 0.5f);
             P.bf.hold_timer = 0;
             sprite *s = &l->strums[d];
-            if (!strcmp(sprite_anim_name(s), "confirm") && sprite_anim_finished(s)) strum_play(l, d, "confirm-hold", false);
-            else if (strncmp(sprite_anim_name(s), "confirm", 7)) strum_play(l, d, "confirm", false);
+            if (!strcmp(sprite_anim_name(s), "confirm") && sprite_anim_finished(s))
+                strum_play(l, d, "confirm-hold", false);
+            else if (strncmp(sprite_anim_name(s), "confirm", 7))
+                strum_play(l, d, "confirm", false);
         } else {
             n->holding = false;
             cover_play(l, d, 0);
@@ -1067,8 +1082,10 @@ static void update_notes(float dt)
     }
     while (l->first < l->n) {
         note_state *n = &l->notes[l->first];
-        if ((n->hit || n->missed) && !n->holding && n->d->t + n->d->len < P.pos - 1000) l->first++;
-        else break;
+        if ((n->hit || n->missed) && !n->holding && n->d->t + n->d->len < P.pos - 1000)
+            l->first++;
+        else
+            break;
     }
     /* the bot lets go of a tapped note once its confirm animation is over */
     if (opt.botplay) {
@@ -1273,7 +1290,8 @@ void play_update(float dt)
             for (int i = 0; i < 3; i++)
                 LOG("char %s pos %.0f,%.0f size %.0fx%.0f focus %.0f,%.0f z %d", cs[i]->id, cs[i]->spr.x, cs[i]->spr.y,
                     cs[i]->spr.width, cs[i]->spr.height, cs[i]->focus_x, cs[i]->focus_y, cs[i]->z);
-            LOG("cam %.0f,%.0f follow %.0f,%.0f zoom %.2f tw %d", P.cam_x, P.cam_y, P.follow_x, P.follow_y, P.cam.zoom, P.tw_active);
+            LOG("cam %.0f,%.0f follow %.0f,%.0f zoom %.2f tw %d", P.cam_x, P.cam_y, P.follow_x, P.follow_y, P.cam.zoom,
+                P.tw_active);
         }
     }
     if (P.results) {
@@ -1349,7 +1367,8 @@ void play_update(float dt)
     char_update(&P.gf, dt, step_len, false);
     stage_update(&P.st, dt);
     for (int i = 0; i < 2; i++)
-        for (int d = 0; d < 4; d++) sprite_update(&P.lines[i].strums[d], dt);
+        for (int d = 0; d < 4; d++)
+            sprite_update(&P.lines[i].strums[d], dt);
 
     for (int i = 0; i < 4; i++) {
         if (P.count_alpha[i] > 0) {
@@ -1363,7 +1382,8 @@ void play_update(float dt)
         p->vy += p->ay * dt;
         p->spr.x += p->vx * dt;
         p->spr.y += p->vy * dt;
-        if (p->delay > 0) p->delay -= dt;
+        if (p->delay > 0)
+            p->delay -= dt;
         else {
             p->life -= dt;
             p->spr.alpha = p->life / 0.2f;
@@ -1404,8 +1424,8 @@ static void draw_hold(const strumline *l, const note_state *n)
     if (!P.hold_atlas || P.hold_atlas->nframes == 0) return;
     const atl_frame *f = &P.hold_atlas->frames[0];
     float zoom = P.ns.hold.scale;
-    float gw = f->fw / 8 * zoom;           /* one column */
-    float gh_tex = f->fh * zoom;           /* texture height on screen */
+    float gw = f->fw / 8 * zoom; /* one column */
+    float gh_tex = f->fh * zoom; /* texture height on screen */
     int d = n->d->lane;
     float end_offset = P.pixel ? 1.0f : 0.5f, bottom_clip = P.pixel ? 1.0f : 0.9f;
     double start_t = n->d->t;
@@ -1431,8 +1451,10 @@ static void draw_hold(const strumline *l, const note_state *n)
         float seg = fminf(gh_tex, body_end - yy);
         float v1 = seg / gh_tex;
         float ys = y0 + dir * yy;
-        if (opt.downscroll) draw_region(P.hold_atlas, 0, body_u0, 0, body_u1, v1, x, ys - seg, gw, seg, col);
-        else draw_region(P.hold_atlas, 0, body_u0, 0, body_u1, v1, x, ys, gw, seg, col);
+        if (opt.downscroll)
+            draw_region(P.hold_atlas, 0, body_u0, 0, body_u1, v1, x, ys - seg, gw, seg, col);
+        else
+            draw_region(P.hold_atlas, 0, body_u0, 0, body_u1, v1, x, ys, gw, seg, col);
         yy += seg;
     }
     float c0 = cap_top < 0 ? -cap_top : 0; /* clipped part of the cap */
@@ -1440,15 +1462,18 @@ static void draw_hold(const strumline *l, const note_state *n)
     if (cap_len > 0) {
         float v0 = c0 / gh_tex, v1 = bottom_clip;
         float ys = y0 + dir * (cap_top + c0);
-        if (opt.downscroll) draw_region(P.hold_atlas, 0, cap_u0, v1, cap_u1, v0, x, ys - cap_len, gw, cap_len, col);
-        else draw_region(P.hold_atlas, 0, cap_u0, v0, cap_u1, v1, x, ys, gw, cap_len, col);
+        if (opt.downscroll)
+            draw_region(P.hold_atlas, 0, cap_u0, v1, cap_u1, v0, x, ys - cap_len, gw, cap_len, col);
+        else
+            draw_region(P.hold_atlas, 0, cap_u0, v0, cap_u1, v1, x, ys, gw, cap_len, col);
     }
 }
 
 static void draw_line(const strumline *l)
 {
     if (!l->visible) return;
-    for (int d = 0; d < 4; d++) sprite_draw(&l->strums[d], 0, 0);
+    for (int d = 0; d < 4; d++)
+        sprite_draw(&l->strums[d], 0, 0);
     float top = -200, bottom = GAME_H + 200;
     for (int k = l->first; k < l->n; k++) {
         const note_state *n = &l->notes[k];
@@ -1482,11 +1507,15 @@ static void draw_icon(sprite *s, float size, bool player, float bar_x, float bar
     float h = P.health;
     int f = 0;
     if (player) {
-        if (h < 0.4f && frames > 1) f = 1;
-        else if (h > 1.6f && frames > 2) f = 2;
+        if (h < 0.4f && frames > 1)
+            f = 1;
+        else if (h > 1.6f && frames > 2)
+            f = 2;
     } else {
-        if (h > 1.6f && frames > 1) f = 1;
-        else if (h < 0.4f && frames > 2) f = 2;
+        if (h > 1.6f && frames > 1)
+            f = 1;
+        else if (h < 0.4f && frames > 2)
+            f = 2;
     }
     s->static_frame = f;
     float fw = s->base->frames[f].fw;
@@ -1494,8 +1523,10 @@ static void draw_icon(sprite *s, float size, bool player, float bar_x, float bar
     s->scale_x = s->scale_y = target / (fw > 0 ? fw : 150);
     sprite_update_hitbox(s);
     float px = bar_x + bar_w * (1 - h / 2);
-    if (player) s->x = px - 26;
-    else s->x = px - (s->width - 26);
+    if (player)
+        s->x = px - 26;
+    else
+        s->x = px - (s->width - 26);
     s->y = bar_y - s->height / 2;
     sprite_draw(s, 0, 0);
 }
@@ -1516,8 +1547,10 @@ static void draw_hud(void)
     draw_icon(&P.icon_p2, P.icon_size2 * P.dad.icon_scale, false, bx, bw, by);
 
     char buf[96];
-    if (opt.botplay) snprintf(buf, sizeof(buf), "Bot Play Enabled");
-    else snprintf(buf, sizeof(buf), "Score: %d  Misses: %d", P.score, P.misses);
+    if (opt.botplay)
+        snprintf(buf, sizeof(buf), "Bot Play Enabled");
+    else
+        snprintf(buf, sizeof(buf), "Score: %d  Misses: %d", P.score, P.misses);
     text_draw_outline(buf, bg->x + bg->width - 190 + 190, bg->y + 30, 20, 0xffffffff, 0x000000ff, 1.5f, ALIGN_RIGHT);
 
     for (int i = 0; i < 24; i++)
@@ -1543,8 +1576,10 @@ static void draw_pause(void)
         float y = GAME_H * 0.48f + rel * 120 * 1.3f - 30;
         float x = 90 + rel * 20;
         char item[48];
-        if (i == 2) snprintf(item, sizeof(item), "Botplay %s", opt.botplay ? "on" : "off");
-        else snprintf(item, sizeof(item), "%s", pause_items[i]);
+        if (i == 2)
+            snprintf(item, sizeof(item), "Botplay %s", opt.botplay ? "on" : "off");
+        else
+            snprintf(item, sizeof(item), "%s", pause_items[i]);
         atext_draw(AFONT_BOLD, item, x, y, 1.0f, rel == 0 ? 0xffffffff : rgba(255, 255, 255, 153), P.time);
     }
 }

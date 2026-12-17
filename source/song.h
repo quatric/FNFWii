@@ -7,23 +7,23 @@
 #include "util.h"
 
 typedef struct {
-    double t;      /* ms */
-    double beat;   /* beat at t */
+    double t;    /* ms */
+    double beat; /* beat at t */
     double bpm;
 } time_change;
 
 typedef struct {
     double t;
-    int lane;       /* 0..3 */
-    bool player;    /* must-hit (player's) note */
-    double len;     /* sustain, ms */
+    int lane;    /* 0..3 */
+    bool player; /* must-hit (player's) note */
+    double len;  /* sustain, ms */
     char kind[32];
 } note_data;
 
 typedef struct {
     double t;
     char kind[32];
-    cJSON *value;   /* owned by events_json */
+    cJSON *value; /* owned by events_json */
 } song_event;
 
 typedef struct {
@@ -59,8 +59,11 @@ void song_free(song *s);
 /* Conductor */
 double song_beat_at(const song *s, double ms);
 double song_bpm_at(const song *s, double ms);
-static inline double song_step_at(const song *s, double ms) { return song_beat_at(s, ms) * 4; }
-double song_beat_length(const song *s, double ms);   /* ms per beat */
+static inline double song_step_at(const song *s, double ms)
+{
+    return song_beat_at(s, ms) * 4;
+}
+double song_beat_length(const song *s, double ms); /* ms per beat */
 double song_step_length(const song *s, double ms);
 
 #endif

@@ -41,7 +41,8 @@ bool sprite_load(sprite *s, const char *path)
 
 void sprite_free(sprite *s)
 {
-    for (int i = 0; i < s->nanims; i++) atlas_put(s->anims[i].at);
+    for (int i = 0; i < s->nanims; i++)
+        atlas_put(s->anims[i].at);
     free(s->anims);
     if (s->base) atlas_put(s->base);
     s->anims = NULL;
@@ -95,9 +96,8 @@ void sprite_add_anims_json(sprite *s, const cJSON *arr, const char *default_atla
     cJSON_ArrayForEach(a, arr)
     {
         const cJSON *off = cJSON_GetObjectItem(a, "offsets");
-        sprite_add_anim(s, jstr(a, "name", ""), jstr(a, "atlas", default_atlas), jstr(a, "key", ""),
-                        jnum(a, "fps", 24), jbool(a, "loop", false), jidx(off, 0, 0), jidx(off, 1, 0),
-                        jbool(a, "flipX", false));
+        sprite_add_anim(s, jstr(a, "name", ""), jstr(a, "atlas", default_atlas), jstr(a, "key", ""), jnum(a, "fps", 24),
+                        jbool(a, "loop", false), jidx(off, 0, 0), jidx(off, 1, 0), jbool(a, "flipX", false));
     }
 }
 
@@ -108,7 +108,10 @@ int sprite_find_anim(const sprite *s, const char *name)
     return -1;
 }
 
-bool sprite_has_anim(const sprite *s, const char *name) { return sprite_find_anim(s, name) >= 0; }
+bool sprite_has_anim(const sprite *s, const char *name)
+{
+    return sprite_find_anim(s, name) >= 0;
+}
 
 void sprite_play_index(sprite *s, int idx, bool force, int start)
 {
@@ -154,8 +157,10 @@ void sprite_update(sprite *s, float dt)
     while (s->timer >= dur && !s->finished) {
         s->timer -= dur;
         if (s->frame + 1 >= n) {
-            if (a->loop) s->frame = 0;
-            else s->finished = true;
+            if (a->loop)
+                s->frame = 0;
+            else
+                s->finished = true;
         } else {
             s->frame++;
         }

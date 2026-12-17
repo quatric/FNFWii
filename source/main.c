@@ -28,21 +28,34 @@ options opt = {
 play_request playreq;
 
 static scene_id current = SCENE_NONE, pending = SCENE_NONE;
-static float fade = 1.0f;       /* 1 = black */
-static int fade_dir = -1;       /* -1 fading in, +1 fading out */
+static float fade = 1.0f; /* 1 = black */
+static int fade_dir = -1; /* -1 fading in, +1 fading out */
 static float elapsed_total;
 static sound *snd_scroll, *snd_confirm, *snd_cancel;
 static bool power_off, reset_pressed;
 
-static void on_power(void) { power_off = true; }
+static void on_power(void)
+{
+    power_off = true;
+}
 static void on_reset(void)
 {
     reset_pressed = true;
 }
-static void on_wpad_power(s32 chan) { (void)chan; power_off = true; }
+static void on_wpad_power(s32 chan)
+{
+    (void)chan;
+    power_off = true;
+}
 
-scene_id game_scene(void) { return current; }
-float game_time(void) { return elapsed_total; }
+scene_id game_scene(void)
+{
+    return current;
+}
+float game_time(void)
+{
+    return elapsed_total;
+}
 
 void game_switch(scene_id s)
 {
@@ -51,9 +64,18 @@ void game_switch(scene_id s)
     fade_dir = 1;
 }
 
-void sfx_scroll(void) { sound_play(snd_scroll, 0.4f); }
-void sfx_confirm(void) { sound_play(snd_confirm, 0.7f); }
-void sfx_cancel(void) { sound_play(snd_cancel, 0.6f); }
+void sfx_scroll(void)
+{
+    sound_play(snd_scroll, 0.4f);
+}
+void sfx_confirm(void)
+{
+    sound_play(snd_confirm, 0.7f);
+}
+void sfx_cancel(void)
+{
+    sound_play(snd_cancel, 0.6f);
+}
 
 static bool menu_music_on;
 
@@ -68,7 +90,10 @@ void menu_music_start(void)
     }
 }
 
-bool menu_music_playing(void) { return menu_music_on && music_is_open(); }
+bool menu_music_playing(void)
+{
+    return menu_music_on && music_is_open();
+}
 
 void menu_music_stop(void)
 {
@@ -79,20 +104,27 @@ void menu_music_stop(void)
 void options_apply(void)
 {
     audio_set_master(opt.music_volume / 10.0f, opt.sfx_volume / 10.0f);
-    if (opt.widescreen == 1) gfx_set_widescreen(true);
-    else if (opt.widescreen == 2) gfx_set_widescreen(false);
-    else gfx_set_widescreen(CONF_GetAspectRatio() == CONF_ASPECT_16_9);
+    if (opt.widescreen == 1)
+        gfx_set_widescreen(true);
+    else if (opt.widescreen == 2)
+        gfx_set_widescreen(false);
+    else
+        gfx_set_widescreen(CONF_GetAspectRatio() == CONF_ASPECT_16_9);
 }
 
 static void scene_call(scene_id s, int what, float dt)
 {
     switch (s) {
-#define S(id, name)                       \
-    case id:                              \
-        if (what == 0) name##_enter();    \
-        else if (what == 1) name##_update(dt); \
-        else if (what == 2) name##_draw();  \
-        else name##_exit();               \
+#define S(id, name)                                                                                                    \
+    case id:                                                                                                           \
+        if (what == 0)                                                                                                 \
+            name##_enter();                                                                                            \
+        else if (what == 1)                                                                                            \
+            name##_update(dt);                                                                                         \
+        else if (what == 2)                                                                                            \
+            name##_draw();                                                                                             \
+        else                                                                                                           \
+            name##_exit();                                                                                             \
         break;
         S(SCENE_TITLE, title)
         S(SCENE_MAINMENU, mainmenu)
@@ -207,8 +239,10 @@ int main(int argc, char **argv)
         if (pst == WIIUPDATE_POPUP_EXIT) game_switch(SCENE_QUIT);
         /* HOME leaves the game from any scene, like any other Wii app */
         if (!popup_open && (in_pressed() & ACT_HOME)) game_switch(SCENE_QUIT);
-        if (!popup_open && fade_dir <= 0 && pending == SCENE_NONE) scene_call(current, 1, dt);
-        else if (!popup_open) scene_call(current, 1, 0);
+        if (!popup_open && fade_dir <= 0 && pending == SCENE_NONE)
+            scene_call(current, 1, dt);
+        else if (!popup_open)
+            scene_call(current, 1, 0);
         scene_call(current, 2, 0);
         if (popup_open) draw_update_popup(&pop);
 
@@ -247,7 +281,8 @@ out:
     /* WPAD_Shutdown frees the Wii Remote state while the Bluetooth stack can
      * still deliver events for it, which crashes in libogc's __wpad_eventCB.
      * Disconnect the remotes first and let their events drain. */
-    for (int ch = 0; ch < WPAD_MAX_WIIMOTES; ch++) WPAD_Disconnect(ch);
+    for (int ch = 0; ch < WPAD_MAX_WIIMOTES; ch++)
+        WPAD_Disconnect(ch);
     usleep(300000);
     INPUT_Shutdown();
     if (power_off) SYS_ResetSystem(SYS_POWEROFF, 0, 0);

@@ -22,20 +22,20 @@ enum {
     ACT_BACK = 1 << 5,
     ACT_PAUSE = 1 << 6,
     ACT_HOME = 1 << 7,
-    ACT_RESET = 1 << 8,   /* restart song: minus / R key */
+    ACT_RESET = 1 << 8, /* restart song: minus / R key */
 };
 
 void in_init(void);
 void in_update(void);
-u32  in_held(void);
-u32  in_pressed(void);
+u32 in_held(void);
+u32 in_pressed(void);
 /* Menu navigation with key repeat (ACT_LEFT..ACT_RIGHT). */
-u32  in_nav(void);
+u32 in_nav(void);
 /* Note lanes as bits 0..3. */
-u8   in_lanes_held(void);
-u8   in_lanes_pressed(void);
-u8   in_lanes_released(void);
-u32  in_raw_down(void);   /* WPAD_BUTTON_* bits pressed this frame, for libwiiupdate */
+u8 in_lanes_held(void);
+u8 in_lanes_pressed(void);
+u8 in_lanes_released(void);
+u32 in_raw_down(void);            /* WPAD_BUTTON_* bits pressed this frame, for libwiiupdate */
 const char *in_layout_hint(void); /* "Wii Remote" / "Classic Controller" / ... */
 
 #endif

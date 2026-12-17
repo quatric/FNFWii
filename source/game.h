@@ -29,10 +29,10 @@ typedef struct {
     bool camera_zoom;
     bool middlescroll;
     bool botplay;
-    int offset_ms;        /* audio/visual latency, ms (positive: notes later) */
-    int music_volume;     /* 0..10 */
-    int sfx_volume;       /* 0..10 */
-    int widescreen;       /* 0 auto, 1 on, 2 off */
+    int offset_ms;    /* audio/visual latency, ms (positive: notes later) */
+    int music_volume; /* 0..10 */
+    int sfx_volume;   /* 0..10 */
+    int widescreen;   /* 0 auto, 1 on, 2 off */
     bool check_updates;
 } options;
 
@@ -54,24 +54,24 @@ typedef struct {
 
 extern play_request playreq;
 
-void game_switch(scene_id s);   /* fades out, then switches */
+void game_switch(scene_id s); /* fades out, then switches */
 scene_id game_scene(void);
-float game_time(void);          /* seconds since start */
+float game_time(void); /* seconds since start */
 
 /* Menu sounds */
 void sfx_scroll(void);
 void sfx_confirm(void);
 void sfx_cancel(void);
-void menu_music_start(void);    /* freakyMenu, if not already playing */
+void menu_music_start(void); /* freakyMenu, if not already playing */
 bool menu_music_playing(void);
 void menu_music_stop(void);
 
 /* Save data */
 void save_load(void);
 void save_write(void);
-int  save_score(const char *song, const char *diff, const char *variation);
+int save_score(const char *song, const char *diff, const char *variation);
 void save_set_score(const char *song, const char *diff, const char *variation, int score, float accuracy);
-int  save_week_score(const char *week, const char *diff);
+int save_week_score(const char *week, const char *diff);
 void save_set_week_score(const char *week, const char *diff, int score);
 void options_apply(void);
 
@@ -109,7 +109,7 @@ bool play_debug_seek(double ms); /* autotest: jump in the running song */
 
 /* Shared drawing helpers */
 void draw_menu_bg(const char *ui_key, u32 tint, float yscroll);
-void ui_sprite(sprite *s, const char *ui_key);  /* loads ui.json[key] with its animations */
+void ui_sprite(sprite *s, const char *ui_key); /* loads ui.json[key] with its animations */
 const char *ui_anim_key(const char *ui_key, int index);
 void draw_loading(const char *what);
 
