@@ -30,6 +30,7 @@ GX_TF_RGBA8 = 0x6
 
 # ---------------------------------------------------------------- textures
 
+
 def encode_rgb5a3(img):
     """img: premultiplied 'RGBA' bytes image (mode RGBA holding premultiplied data)."""
     w, h = img.size
@@ -74,8 +75,8 @@ def encode_rgba8(img):
                         gb[k * 2] = src[i + 1]
                         gb[k * 2 + 1] = src[i + 2]
                     k += 1
-            out[o:o + 32] = ar
-            out[o + 32:o + 64] = gb
+            out[o : o + 32] = ar
+            out[o + 32 : o + 64] = gb
             o += 64
     return tw, th, bytes(out)
 
@@ -105,15 +106,16 @@ def write_tex(path, img_pm, fmt=GX_TF_RGB5A3, logical=None):
 
 # ---------------------------------------------------------------- frames
 
+
 class Frame:
     __slots__ = ("name", "img", "ox", "oy", "w", "h", "fw", "fh", "key")
 
     def __init__(self, name, img, ox, oy, w, h, fw, fh):
         self.name = name
-        self.img = img      # premultiplied RGBA at atlas scale, or None for empty
-        self.ox, self.oy = ox, oy    # logical offset of the trimmed image in the frame
-        self.w, self.h = w, h        # logical size of the trimmed image
-        self.fw, self.fh = fw, fh    # logical size of the whole frame
+        self.img = img  # premultiplied RGBA at atlas scale, or None for empty
+        self.ox, self.oy = ox, oy  # logical offset of the trimmed image in the frame
+        self.w, self.h = w, h  # logical size of the trimmed image
+        self.fw, self.fh = fw, fh  # logical size of the whole frame
         self.key = None
 
 
@@ -133,6 +135,7 @@ def trim_pm(img):
 
 
 # ---------------------------------------------------------------- Sparrow / Packer
+
 
 def load_sparrow(png, xml, scale, nearest=False):
     sheet = Image.open(png).convert("RGBA")
@@ -171,7 +174,9 @@ def load_sparrow(png, xml, scale, nearest=False):
 
 
 def _xml_unescape(v):
-    return v.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&apos;", "'").replace("&amp;", "&")
+    return (
+        v.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&apos;", "'").replace("&amp;", "&")
+    )
 
 
 def load_packer(png, txt, scale, nearest=False):
@@ -201,7 +206,13 @@ def finish_frames(frames, scale, nearest, trim=True):
             continue
         ident = id(fr.img)
         if ident in done:
-            fr.img, fr.ox, fr.oy, fr.w, fr.h = done[ident][0], fr.ox + done[ident][1], fr.oy + done[ident][2], done[ident][3], done[ident][4]
+            fr.img, fr.ox, fr.oy, fr.w, fr.h = (
+                done[ident][0],
+                fr.ox + done[ident][1],
+                fr.oy + done[ident][2],
+                done[ident][3],
+                done[ident][4],
+            )
             continue
         img = fr.img
         dx = dy = 0
@@ -228,6 +239,7 @@ def finish_frames(frames, scale, nearest, trim=True):
 
 
 # ---------------------------------------------------------------- Adobe Animate
+
 
 def _mx(d):
     """Element matrix from either JSON dialect -> (a, b, c, d, tx, ty)."""
@@ -266,9 +278,16 @@ def _color(c):
     m = c.get("M") or c.get("mode")
     g = lambda *ks, default=0.0: next((float(c[k]) for k in ks if k in c), default)
     if m in ("AD", "Advanced"):
-        return (g("RM", "RedMultiplier", "redMultiplier", default=1), g("GM", "greenMultiplier", default=1),
-                g("BM", "blueMultiplier", default=1), g("AM", "alphaMultiplier", default=1),
-                g("RO", "redOffset"), g("GO", "greenOffset"), g("BO", "blueOffset"), g("AO", "AlphaOffset", "alphaOffset"))
+        return (
+            g("RM", "RedMultiplier", "redMultiplier", default=1),
+            g("GM", "greenMultiplier", default=1),
+            g("BM", "blueMultiplier", default=1),
+            g("AM", "alphaMultiplier", default=1),
+            g("RO", "redOffset"),
+            g("GO", "greenOffset"),
+            g("BO", "blueOffset"),
+            g("AO", "AlphaOffset", "alphaOffset"),
+        )
     if m in ("CA", "Alpha"):
         return (1, 1, 1, g("AM", "alphaMultiplier", default=1), 0, 0, 0, 0)
     if m in ("CBRT", "Brightness"):
@@ -335,8 +354,17 @@ def _parse_timeline(tl, name):
                     lp = si.get("LP", si.get("loop", "LP"))
                     loop = {"PO": 1, "playonce": 1, "SF": 2, "singleframe": 2}.get(lp, 0)
                     st = si.get("ST", si.get("symbolType", "G"))
-                    els.append(("S", si.get("SN") or si.get("SYMBOL_name"), int(si.get("FF", si.get("firstFrame", 0)) or 0),
-                                loop, _mx(si), _color(si.get("C") or si.get("color")), st))
+                    els.append(
+                        (
+                            "S",
+                            si.get("SN") or si.get("SYMBOL_name"),
+                            int(si.get("FF", si.get("firstFrame", 0)) or 0),
+                            loop,
+                            _mx(si),
+                            _color(si.get("C") or si.get("color")),
+                            st,
+                        )
+                    )
                 elif asi is not None:
                     els.append(("A", str(asi.get("N", asi.get("name"))), _mx(asi)))
             frames.append((idx, du, fname, els))
@@ -439,7 +467,7 @@ class AnimateAtlas:
             if r is None:
                 continue
             w, h = r
-            for (px, py) in ((0, 0), (w, 0), (0, h), (w, h)):
+            for px, py in ((0, 0), (w, 0), (0, h), (w, h)):
                 X = m[0] * px + m[2] * py + m[4]
                 Y = m[1] * px + m[3] * py + m[5]
                 if bb is None:
@@ -551,6 +579,7 @@ def find_label_frames(tl, label):
 
 # ---------------------------------------------------------------- packing / writing
 
+
 class AtlasBuilder:
     """Collects images, frames and animations, packs them and writes <out>.atl + pages.
 
@@ -563,9 +592,9 @@ class AtlasBuilder:
     def __init__(self, scale, nearest):
         self.scale = scale
         self.nearest = nearest
-        self.images = []        # (img, lw, lh)
+        self.images = []  # (img, lw, lh)
         self.by_hash = {}
-        self.frames = []        # (fw, fh, [(img_index, matrix, colour_rgba)])
+        self.frames = []  # (fw, fh, [(img_index, matrix, colour_rgba)])
         self.anims = {}
         self.fps = 24
 
@@ -590,7 +619,7 @@ class AtlasBuilder:
 
     def write(self, out_base):
         T = PAGE - PAD - 2
-        tiles = []          # (img_index, tile_img, tx, ty, iw, ih, ml, mt)
+        tiles = []  # (img_index, tile_img, tx, ty, iw, ih, ml, mt)
         img_tiles = []
         for k, (im, lw, lh) in enumerate(self.images):
             w, h = im.size
@@ -651,16 +680,24 @@ class AtlasBuilder:
                     pi, x, y = place[p]
                     # tile px (q) -> image logical: (tx + q) * s ; then m
                     a, b, c, d, e, f = m
-                    pm = (a * sx, b * sx, c * sy, d * sy,
-                          a * tx * sx + c * ty * sy + e, b * tx * sx + d * ty * sy + f)
+                    pm = (a * sx, b * sx, c * sy, d * sy, a * tx * sx + c * ty * sy + e, b * tx * sx + d * ty * sy + f)
                     rpieces.append((pi, x + 1 + ml, y + 1 + mt, iw, ih, pm, col))
             rframes.append((fw, fh, first, len(rpieces) - first))
         os.makedirs(os.path.dirname(out_base), exist_ok=True)
         with open(out_base + ".atl", "wb") as f:
             anims = [(k, v) for k, v in self.anims.items()]
             f.write(b"FAT2")
-            f.write(struct.pack(">HHIHBB", len(names), len(rframes), len(rpieces), len(anims),
-                                1 if self.nearest else 0, int(self.fps) & 0xFF))
+            f.write(
+                struct.pack(
+                    ">HHIHBB",
+                    len(names),
+                    len(rframes),
+                    len(rpieces),
+                    len(anims),
+                    1 if self.nearest else 0,
+                    int(self.fps) & 0xFF,
+                )
+            )
             for n in names:
                 nb = n.encode()[:63]
                 f.write(nb + b"\0" * (64 - len(nb)))
@@ -706,6 +743,7 @@ def _shelf_place(pg, w, h):
 
 # ---------------------------------------------------------------- animation lookup (Flixel rules)
 
+
 def frames_by_prefix(frames, prefix):
     found = [i for i, f in enumerate(frames) if f.name.startswith(prefix)]
     if not found:
@@ -715,7 +753,7 @@ def frames_by_prefix(frames, prefix):
     postfix = "" if post == -1 else name[post:]
 
     def num(i):
-        s = frames[i].name[len(prefix):len(frames[i].name) - len(postfix)]
+        s = frames[i].name[len(prefix) : len(frames[i].name) - len(postfix)]
         m = re.match(r"\s*(-?\d+)", s)
         return int(m.group(1)) if m else 0
 
@@ -728,7 +766,7 @@ def frames_by_indices(frames, prefix, indices, postfix=""):
         for i, f in enumerate(frames):
             n = f.name
             if n.startswith(prefix) and n.endswith(postfix):
-                s = n[len(prefix):len(n) - len(postfix)] if postfix else n[len(prefix):]
+                s = n[len(prefix) : len(n) - len(postfix)] if postfix else n[len(prefix) :]
                 try:
                     if int(s) == idx:
                         out.append(i)
