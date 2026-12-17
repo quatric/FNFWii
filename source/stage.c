@@ -5,7 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-static bool starts(const char *s, const char *p) { return strncmp(s, p, strlen(p)) == 0; }
+static bool starts(const char *s, const char *p)
+{
+    return strncmp(s, p, strlen(p)) == 0;
+}
 static bool ends(const char *s, const char *e)
 {
     size_t a = strlen(s), b = strlen(e);
@@ -14,7 +17,10 @@ static bool ends(const char *s, const char *e)
 
 /* ------------------------------------------------------------ characters */
 
-bool char_has(const character *c, const char *name) { return sprite_has_anim(&c->spr, name); }
+bool char_has(const character *c, const char *name)
+{
+    return sprite_has_anim(&c->spr, name);
+}
 
 static void find_counts(character *c, const char *prefix, int *out, int *n)
 {
@@ -179,8 +185,10 @@ void char_update(character *c, float dt, double step_len_ms, bool holding)
             if (ends(base, "-hold")) base[strlen(base) - 5] = 0;
             char endn[64];
             snprintf(endn, sizeof(endn), "%s-end", base);
-            if (char_has(c, endn)) char_play(c, endn, false, false);
-            else char_dance(c, true);
+            if (char_has(c, endn))
+                char_play(c, endn, false, false);
+            else
+                char_dance(c, true);
         }
     } else {
         c->hold_timer = 0;
@@ -276,7 +284,8 @@ bool stage_load(stage *s, const char *id)
 
 void stage_free(stage *s)
 {
-    for (int i = 0; i < s->nprops; i++) sprite_free(&s->props[i].spr);
+    for (int i = 0; i < s->nprops; i++)
+        sprite_free(&s->props[i].spr);
     free(s->props);
     memset(s, 0, sizeof(*s));
 }
@@ -370,7 +379,8 @@ void stage_step(stage *s, int step)
 
 void stage_update(stage *s, float dt)
 {
-    for (int i = 0; i < s->nprops; i++) sprite_update(&s->props[i].spr, dt);
+    for (int i = 0; i < s->nprops; i++)
+        sprite_update(&s->props[i].spr, dt);
 }
 
 stage_prop *stage_find_prop(stage *s, const char *name)
@@ -400,9 +410,12 @@ void stage_draw(stage *s, character **chars, int nchars, float cx, float cy)
     int n = 0;
     for (int i = 0; i < total && n < 96; i++) {
         int z;
-        if (i < s->nprops) z = s->props[i].z;
-        else if (chars[i - s->nprops] && chars[i - s->nprops]->loaded) z = chars[i - s->nprops]->z;
-        else continue;
+        if (i < s->nprops)
+            z = s->props[i].z;
+        else if (chars[i - s->nprops] && chars[i - s->nprops]->loaded)
+            z = chars[i - s->nprops]->z;
+        else
+            continue;
         int k = n++;
         while (k > 0 && zs[k - 1] > z) {
             zs[k] = zs[k - 1];
@@ -414,7 +427,9 @@ void stage_draw(stage *s, character **chars, int nchars, float cx, float cy)
     }
     for (int k = 0; k < n; k++) {
         int i = order[k];
-        if (i < s->nprops) draw_prop(&s->props[i], cx, cy);
-        else sprite_draw(&chars[i - s->nprops]->spr, cx, cy);
+        if (i < s->nprops)
+            draw_prop(&s->props[i], cx, cy);
+        else
+            sprite_draw(&chars[i - s->nprops]->spr, cx, cy);
     }
 }

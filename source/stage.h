@@ -16,7 +16,7 @@ typedef struct {
     bool alternate, danced;
     float hold_timer;
     bool dead;
-    bool locked;           /* playAnimation(..., ignoreOther) */
+    bool locked; /* playAnimation(..., ignoreOther) */
     float base_scale;
     float data_cam_off[2]; /* character JSON cameraOffsets */
     float focus_x, focus_y;

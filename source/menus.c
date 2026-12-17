@@ -30,11 +30,17 @@ void ui_sprite(sprite *s, const char *key)
     if (atl) sprite_load(s, atl);
 }
 
-static const char *ui_atlas(const char *key) { return jstr(ui_entry(key), "atlas", ""); }
+static const char *ui_atlas(const char *key)
+{
+    return jstr(ui_entry(key), "atlas", "");
+}
 
 /* The music's beat for menus that bop along (freakyMenu: 102 BPM). */
 static double menu_bpm = 102;
-static int menu_beat(void) { return (int)floor(music_time_ms() / (60000.0 / menu_bpm)); }
+static int menu_beat(void)
+{
+    return (int)floor(music_time_ms() / (60000.0 / menu_bpm));
+}
 
 static void center_item(sprite *s)
 {
@@ -149,19 +155,45 @@ void title_update(float dt)
         sprite_play(&T.gf, (b & 1) ? "danceLeft" : "danceRight", false);
         if (!T.skipped) {
             switch (b) {
-            case 1: cool_text("The", "Funkin Crew Inc"); break;
-            case 3: more_text("presents"); break;
-            case 4: T.nlines = 0; break;
-            case 5: cool_text("In association", "with"); break;
-            case 7: more_text("newgrounds"); break;
-            case 8: T.nlines = 0; break;
-            case 9: cool_text(T.wacky[0], NULL); break;
-            case 11: more_text(T.wacky[1]); break;
-            case 12: T.nlines = 0; break;
-            case 13: more_text("Friday"); break;
-            case 14: more_text("Night"); break;
-            case 15: more_text("Funkin"); break;
-            case 16: skip_intro(); break;
+            case 1:
+                cool_text("The", "Funkin Crew Inc");
+                break;
+            case 3:
+                more_text("presents");
+                break;
+            case 4:
+                T.nlines = 0;
+                break;
+            case 5:
+                cool_text("In association", "with");
+                break;
+            case 7:
+                more_text("newgrounds");
+                break;
+            case 8:
+                T.nlines = 0;
+                break;
+            case 9:
+                cool_text(T.wacky[0], NULL);
+                break;
+            case 11:
+                more_text(T.wacky[1]);
+                break;
+            case 12:
+                T.nlines = 0;
+                break;
+            case 13:
+                more_text("Friday");
+                break;
+            case 14:
+                more_text("Night");
+                break;
+            case 15:
+                more_text("Funkin");
+                break;
+            case 16:
+                skip_intro();
+                break;
             }
         }
     }
@@ -270,12 +302,14 @@ void mainmenu_exit(void)
 {
     sprite_free(&M.bg);
     sprite_free(&M.magenta);
-    for (int i = 0; i < MM_N; i++) sprite_free(&M.items[i]);
+    for (int i = 0; i < MM_N; i++)
+        sprite_free(&M.items[i]);
 }
 
 void mainmenu_update(float dt)
 {
-    for (int i = 0; i < MM_N; i++) sprite_update(&M.items[i], dt);
+    for (int i = 0; i < MM_N; i++)
+        sprite_update(&M.items[i], dt);
     M.cam_y += (M.follow_y - GAME_H / 2 - M.cam_y) * (1 - powf(1 - 0.06f, dt * 60));
     if (M.chosen) {
         M.chosen_t += dt;
@@ -283,9 +317,12 @@ void mainmenu_update(float dt)
         M.items[M.sel].visible = fmodf(M.chosen_t, 0.12f) < 0.06f;
         if (M.chosen_t > 1.0f) {
             mm_remember = M.sel;
-            if (M.sel == 0) game_switch(SCENE_STORY);
-            else if (M.sel == 1) game_switch(SCENE_FREEPLAY);
-            else game_switch(SCENE_OPTIONS);
+            if (M.sel == 0)
+                game_switch(SCENE_STORY);
+            else if (M.sel == 1)
+                game_switch(SCENE_FREEPLAY);
+            else
+                game_switch(SCENE_OPTIONS);
         }
         return;
     }
@@ -314,7 +351,8 @@ void mainmenu_draw(void)
     gfx_rect(0, 0, GAME_W, GAME_H, rgba(0, 0, 0, 255));
     sprite_draw(&M.bg, 0, M.cam_y);
     sprite_draw(&M.magenta, 0, M.cam_y);
-    for (int i = 0; i < MM_N; i++) sprite_draw(&M.items[i], 0, M.cam_y);
+    for (int i = 0; i < MM_N; i++)
+        sprite_draw(&M.items[i], 0, M.cam_y);
     text_draw_outline("FNFWii v" APP_VERSION, 5, GAME_H - 26, 20, 0xffffffff, 0x000000ff, 1.5f, ALIGN_LEFT);
     text_draw_outline(in_layout_hint(), GAME_W - 5, GAME_H - 26, 20, 0xffffffff, 0x000000ff, 1.5f, ALIGN_RIGHT);
 }
@@ -411,7 +449,8 @@ static void story_load_diff(void)
 
 static void story_load_props(void)
 {
-    for (int i = 0; i < S.nprops; i++) sprite_free(&S.props[i]);
+    for (int i = 0; i < S.nprops; i++)
+        sprite_free(&S.props[i]);
     S.nprops = 0;
     cJSON *p;
     int idx = 0;
@@ -426,8 +465,10 @@ static void story_load_props(void)
         sprite_add_anims_json(s, cJSON_GetObjectItem(p, "anims"), atl);
         float sc = jnum(p, "scale", 1);
         s->scale_x = s->scale_y = sc;
-        if (sprite_has_anim(s, "danceLeft")) sprite_play(s, "danceLeft", true);
-        else sprite_play(s, "idle", true);
+        if (sprite_has_anim(s, "danceLeft"))
+            sprite_play(s, "danceLeft", true);
+        else
+            sprite_play(s, "idle", true);
         sprite_update_hitbox(s);
         cJSON *off = cJSON_GetObjectItem(p, "offsets");
         /* LevelProp: three slots across the yellow band */
@@ -462,8 +503,8 @@ void story_enter(void)
     }
     for (int i = 0; i < 2; i++) {
         ui_sprite(&S.arrows[i], "storyArrows");
-        sprite_add_anim(&S.arrows[i], "idle", ui_atlas("storyArrows"), i ? "sparrow|rightIdle|" : "sparrow|leftIdle|", 24,
-                        false, 0, 0, false);
+        sprite_add_anim(&S.arrows[i], "idle", ui_atlas("storyArrows"), i ? "sparrow|rightIdle|" : "sparrow|leftIdle|",
+                        24, false, 0, 0, false);
         sprite_add_anim(&S.arrows[i], "press", ui_atlas("storyArrows"),
                         i ? "sparrow|rightConfirm|" : "sparrow|leftConfirm|", 24, false, 0, 0, false);
         sprite_play(&S.arrows[i], "idle", true);
@@ -479,8 +520,10 @@ void story_enter(void)
 
 void story_exit(void)
 {
-    for (int i = 0; i < nweeks; i++) sprite_free(&S.titles[i]);
-    for (int i = 0; i < S.nprops; i++) sprite_free(&S.props[i]);
+    for (int i = 0; i < nweeks; i++)
+        sprite_free(&S.titles[i]);
+    for (int i = 0; i < S.nprops; i++)
+        sprite_free(&S.props[i]);
     sprite_free(&S.diff_spr);
     sprite_free(&S.arrows[0]);
     sprite_free(&S.arrows[1]);
@@ -497,10 +540,12 @@ void story_update(float dt)
             sprite *p = &S.props[i];
             if (sprite_has_anim(p, "danceLeft"))
                 sprite_play(p, (S.last_beat & 1) ? "danceRight" : "danceLeft", true);
-            else if (!S.chosen || i != 1) sprite_play(p, "idle", true);
+            else if (!S.chosen || i != 1)
+                sprite_play(p, "idle", true);
         }
     }
-    for (int i = 0; i < S.nprops; i++) sprite_update(&S.props[i], dt);
+    for (int i = 0; i < S.nprops; i++)
+        sprite_update(&S.props[i], dt);
     for (int i = 0; i < 2; i++) {
         sprite_update(&S.arrows[i], dt);
         if (sprite_anim_finished(&S.arrows[i]) && !strcmp(sprite_anim_name(&S.arrows[i]), "press") &&
@@ -514,10 +559,12 @@ void story_update(float dt)
         if (S.chosen_t > 1.0f) {
             week_info *w = &weeks[S.sel];
             memset(&playreq, 0, sizeof(playreq));
-            for (int i = 0; i < w->nsongs; i++) strcpy(playreq.songs[i], w->songs[i]);
+            for (int i = 0; i < w->nsongs; i++)
+                strcpy(playreq.songs[i], w->songs[i]);
             playreq.nsongs = w->nsongs;
             strcpy(playreq.difficulty, story_diff());
-            strcpy(playreq.variation, !strcmp(story_diff(), "erect") || !strcmp(story_diff(), "nightmare") ? "erect" : "default");
+            strcpy(playreq.variation,
+                   !strcmp(story_diff(), "erect") || !strcmp(story_diff(), "nightmare") ? "erect" : "default");
             strncpy(playreq.week, w->id, sizeof(playreq.week) - 1);
             playreq.story = true;
             game_switch(SCENE_PLAY);
@@ -568,7 +615,8 @@ void story_draw(void)
     }
     gfx_rect(0, 0, GAME_W, 56, rgba(0, 0, 0, 255));
     gfx_rect(0, 56, GAME_W, 400, weeks[S.sel].bg);
-    for (int i = 0; i < S.nprops; i++) sprite_draw(&S.props[i], 0, 0);
+    for (int i = 0; i < S.nprops; i++)
+        sprite_draw(&S.props[i], 0, 0);
     char buf[64];
     snprintf(buf, sizeof(buf), "LEVEL SCORE: %d", (int)roundf(S.score_lerp));
     text_draw(buf, 10, 10, 32, 0xffffffff, ALIGN_LEFT);
@@ -617,7 +665,8 @@ static void fp_refresh_diffs(void)
     F.ndiffs = 0;
     const char *var = F.var < s->nvars ? s->vars[F.var] : "default";
     if (song_load_meta(&meta, s->id, var)) {
-        for (int i = 0; i < meta.ndifficulties; i++) strcpy(F.diffs[F.ndiffs++], meta.difficulties[i]);
+        for (int i = 0; i < meta.ndifficulties; i++)
+            strcpy(F.diffs[F.ndiffs++], meta.difficulties[i]);
         song_free(&meta);
     }
     if (F.ndiffs == 0) {
@@ -679,7 +728,8 @@ void freeplay_enter(void)
 
 void freeplay_exit(void)
 {
-    for (int i = 0; i < F.n; i++) sprite_free(&F.icons[i]);
+    for (int i = 0; i < F.n; i++)
+        sprite_free(&F.icons[i]);
     sprite_free(&F.bg);
 }
 
@@ -797,8 +847,9 @@ void freeplay_draw(void)
 /* ------------------------------------------------------------ options */
 
 enum { O_DOWNSCROLL, O_MIDDLESCROLL, O_GHOST, O_ZOOM, O_FLASH, O_OFFSET, O_MUSIC, O_SFX, O_WIDE, O_UPDATES, O_N };
-static const char *const o_names[O_N] = {"Downscroll", "Middlescroll", "Ghost Tapping", "Camera Zoom", "Flashing Lights",
-                                         "Note Offset", "Music Volume", "Sound Volume", "Widescreen", "Check Updates"};
+static const char *const o_names[O_N] = {"Downscroll",      "Middlescroll", "Ghost Tapping", "Camera Zoom",
+                                         "Flashing Lights", "Note Offset",  "Music Volume",  "Sound Volume",
+                                         "Widescreen",      "Check Updates"};
 static struct {
     int sel;
     float sel_y;
@@ -825,32 +876,72 @@ void options_exit(void)
 static void o_value(int i, char *buf, size_t n)
 {
     switch (i) {
-    case O_DOWNSCROLL: snprintf(buf, n, "%s", opt.downscroll ? "on" : "off"); break;
-    case O_MIDDLESCROLL: snprintf(buf, n, "%s", opt.middlescroll ? "on" : "off"); break;
-    case O_GHOST: snprintf(buf, n, "%s", opt.ghost_tapping ? "on" : "off"); break;
-    case O_ZOOM: snprintf(buf, n, "%s", opt.camera_zoom ? "on" : "off"); break;
-    case O_FLASH: snprintf(buf, n, "%s", opt.flashing ? "on" : "off"); break;
-    case O_OFFSET: snprintf(buf, n, "%d ms", opt.offset_ms); break;
-    case O_MUSIC: snprintf(buf, n, "%d", opt.music_volume); break;
-    case O_SFX: snprintf(buf, n, "%d", opt.sfx_volume); break;
-    case O_WIDE: snprintf(buf, n, "%s", opt.widescreen == 0 ? "auto" : opt.widescreen == 1 ? "16:9" : "4:3"); break;
-    case O_UPDATES: snprintf(buf, n, "%s", opt.check_updates ? "on" : "off"); break;
+    case O_DOWNSCROLL:
+        snprintf(buf, n, "%s", opt.downscroll ? "on" : "off");
+        break;
+    case O_MIDDLESCROLL:
+        snprintf(buf, n, "%s", opt.middlescroll ? "on" : "off");
+        break;
+    case O_GHOST:
+        snprintf(buf, n, "%s", opt.ghost_tapping ? "on" : "off");
+        break;
+    case O_ZOOM:
+        snprintf(buf, n, "%s", opt.camera_zoom ? "on" : "off");
+        break;
+    case O_FLASH:
+        snprintf(buf, n, "%s", opt.flashing ? "on" : "off");
+        break;
+    case O_OFFSET:
+        snprintf(buf, n, "%d ms", opt.offset_ms);
+        break;
+    case O_MUSIC:
+        snprintf(buf, n, "%d", opt.music_volume);
+        break;
+    case O_SFX:
+        snprintf(buf, n, "%d", opt.sfx_volume);
+        break;
+    case O_WIDE:
+        snprintf(buf, n, "%s", opt.widescreen == 0 ? "auto" : opt.widescreen == 1 ? "16:9" : "4:3");
+        break;
+    case O_UPDATES:
+        snprintf(buf, n, "%s", opt.check_updates ? "on" : "off");
+        break;
     }
 }
 
 static void o_change(int i, int d)
 {
     switch (i) {
-    case O_DOWNSCROLL: opt.downscroll = !opt.downscroll; break;
-    case O_MIDDLESCROLL: opt.middlescroll = !opt.middlescroll; break;
-    case O_GHOST: opt.ghost_tapping = !opt.ghost_tapping; break;
-    case O_ZOOM: opt.camera_zoom = !opt.camera_zoom; break;
-    case O_FLASH: opt.flashing = !opt.flashing; break;
-    case O_OFFSET: opt.offset_ms = (int)clampf(opt.offset_ms + d * 5, -500, 500); break;
-    case O_MUSIC: opt.music_volume = (int)clampf(opt.music_volume + d, 0, 10); break;
-    case O_SFX: opt.sfx_volume = (int)clampf(opt.sfx_volume + d, 0, 10); break;
-    case O_WIDE: opt.widescreen = (opt.widescreen + (d < 0 ? 2 : 1)) % 3; break;
-    case O_UPDATES: opt.check_updates = !opt.check_updates; break;
+    case O_DOWNSCROLL:
+        opt.downscroll = !opt.downscroll;
+        break;
+    case O_MIDDLESCROLL:
+        opt.middlescroll = !opt.middlescroll;
+        break;
+    case O_GHOST:
+        opt.ghost_tapping = !opt.ghost_tapping;
+        break;
+    case O_ZOOM:
+        opt.camera_zoom = !opt.camera_zoom;
+        break;
+    case O_FLASH:
+        opt.flashing = !opt.flashing;
+        break;
+    case O_OFFSET:
+        opt.offset_ms = (int)clampf(opt.offset_ms + d * 5, -500, 500);
+        break;
+    case O_MUSIC:
+        opt.music_volume = (int)clampf(opt.music_volume + d, 0, 10);
+        break;
+    case O_SFX:
+        opt.sfx_volume = (int)clampf(opt.sfx_volume + d, 0, 10);
+        break;
+    case O_WIDE:
+        opt.widescreen = (opt.widescreen + (d < 0 ? 2 : 1)) % 3;
+        break;
+    case O_UPDATES:
+        opt.check_updates = !opt.check_updates;
+        break;
     }
     options_apply();
 }

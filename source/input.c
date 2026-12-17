@@ -8,19 +8,19 @@
 #include "util.h"
 
 /* USB HID usage codes */
-#define K_A 0x04
-#define K_D 0x07
-#define K_R 0x15
-#define K_S 0x16
-#define K_W 0x1A
-#define K_ENTER 0x28
-#define K_ESC 0x29
+#define K_A         0x04
+#define K_D         0x07
+#define K_R         0x15
+#define K_S         0x16
+#define K_W         0x1A
+#define K_ENTER     0x28
+#define K_ESC       0x29
 #define K_BACKSPACE 0x2A
-#define K_SPACE 0x2C
-#define K_RIGHT 0x4F
-#define K_LEFT 0x50
-#define K_DOWN 0x51
-#define K_UP 0x52
+#define K_SPACE     0x2C
+#define K_RIGHT     0x4F
+#define K_LEFT      0x50
+#define K_DOWN      0x51
+#define K_UP        0x52
 
 static u32 held, pressed, prev_held;
 static u8 lanes, lanes_prev;
@@ -73,10 +73,10 @@ void in_update(void)
         }
         if (!bare) continue;
         u32 b = WPAD_ButtonsHeld(ch);
-        if (b & WPAD_BUTTON_UP) h |= ACT_LEFT, l |= 1;     /* physical left */
-        if (b & WPAD_BUTTON_LEFT) h |= ACT_DOWN, l |= 2;   /* physical down */
-        if (b & WPAD_BUTTON_RIGHT) h |= ACT_UP, l |= 4;    /* physical up */
-        if (b & WPAD_BUTTON_DOWN) h |= ACT_RIGHT, l |= 8;  /* physical right */
+        if (b & WPAD_BUTTON_UP) h |= ACT_LEFT, l |= 1;    /* physical left */
+        if (b & WPAD_BUTTON_LEFT) h |= ACT_DOWN, l |= 2;  /* physical down */
+        if (b & WPAD_BUTTON_RIGHT) h |= ACT_UP, l |= 4;   /* physical up */
+        if (b & WPAD_BUTTON_DOWN) h |= ACT_RIGHT, l |= 8; /* physical right */
         if (b & WPAD_BUTTON_B) l |= 1;
         if (b & WPAD_BUTTON_A) l |= 2;
         if (b & WPAD_BUTTON_1) l |= 4, h |= ACT_BACK;
@@ -153,11 +153,35 @@ void in_inject(u32 a)
     nav_out |= a & (ACT_LEFT | ACT_DOWN | ACT_UP | ACT_RIGHT);
 }
 
-u32 in_held(void) { return held; }
-u32 in_pressed(void) { return pressed; }
-u32 in_nav(void) { return nav_out; }
-u8 in_lanes_held(void) { return lanes; }
-u8 in_lanes_pressed(void) { return lanes & ~lanes_prev; }
-u8 in_lanes_released(void) { return lanes_prev & ~lanes; }
-u32 in_raw_down(void) { return raw_down; }
-const char *in_layout_hint(void) { return hint; }
+u32 in_held(void)
+{
+    return held;
+}
+u32 in_pressed(void)
+{
+    return pressed;
+}
+u32 in_nav(void)
+{
+    return nav_out;
+}
+u8 in_lanes_held(void)
+{
+    return lanes;
+}
+u8 in_lanes_pressed(void)
+{
+    return lanes & ~lanes_prev;
+}
+u8 in_lanes_released(void)
+{
+    return lanes_prev & ~lanes;
+}
+u32 in_raw_down(void)
+{
+    return raw_down;
+}
+const char *in_layout_hint(void)
+{
+    return hint;
+}

@@ -12,9 +12,9 @@
 #include <unistd.h>
 
 #define MUSIC_VOICE 0
-#define NBUF 6
-#define BUF_FRAMES 2048
-#define BUF_BYTES (BUF_FRAMES * 4)
+#define NBUF        6
+#define BUF_FRAMES  2048
+#define BUF_BYTES   (BUF_FRAMES * 4)
 
 typedef struct {
     FILE *f;
@@ -22,7 +22,7 @@ typedef struct {
     bool open, eof;
     int channels;
     int src_rate;
-    double phase;      /* position of the next output frame, in source frames after `carry` */
+    double phase; /* position of the next output frame, in source frames after `carry` */
     bool primed;
     s16 carry[2];
     float vol, vol_now;
@@ -48,7 +48,7 @@ static volatile int playing = -1, queued = -1;
 static volatile u64 play_start_tick;
 static volatile u64 play_start_frame;
 static volatile int play_frames;
-static volatile u64 end_frame;      /* frame position when nothing is playing */
+static volatile u64 end_frame; /* frame position when nothing is playing */
 static volatile bool voice_started, paused = true, decode_eof, finished;
 static u64 pause_tick;
 static u64 decoded_frames;
@@ -108,7 +108,8 @@ static int read_raw(track *t, s16 *out, int frames)
         }
         int fr = n / (t->channels * 2);
         if (t->channels == 1) {
-            for (int i = 0; i < fr; i++) out[(got + i) * 2] = out[(got + i) * 2 + 1] = decode_tmp[i];
+            for (int i = 0; i < fr; i++)
+                out[(got + i) * 2] = out[(got + i) * 2 + 1] = decode_tmp[i];
         } else {
             for (int i = 0; i < fr; i++) {
                 out[(got + i) * 2] = decode_tmp[i * t->channels];
@@ -233,7 +234,8 @@ static void *decode_main(void *arg)
         /* Start the voice once a couple of buffers are ready. */
         if (ntracks > 0 && !paused && !voice_started) {
             int ready = 0;
-            for (int i = 0; i < NBUF; i++) ready += bufs[i].filled;
+            for (int i = 0; i < NBUF; i++)
+                ready += bufs[i].filled;
             if (ready >= 3 || (decode_eof && ready > 0)) {
                 int r = read_idx;
                 u32 level = IRQ_Disable();
@@ -263,7 +265,8 @@ void audio_init(void)
 {
     ASND_Init();
     ASND_Pause(0);
-    for (int i = 0; i < NBUF; i++) bufs[i].data = memalign(32, BUF_BYTES);
+    for (int i = 0; i < NBUF; i++)
+        bufs[i].data = memalign(32, BUF_BYTES);
     decode_tmp = memalign(32, BUF_BYTES * 2);
     track_tmp = memalign(32, BUF_BYTES);
     rs_src = memalign(32, BUF_BYTES * 3 + 64);
@@ -284,7 +287,8 @@ static void reset_ring(void)
 {
     ASND_StopVoice(MUSIC_VOICE);
     u32 level = IRQ_Disable();
-    for (int i = 0; i < NBUF; i++) bufs[i].filled = false;
+    for (int i = 0; i < NBUF; i++)
+        bufs[i].filled = false;
     write_idx = read_idx = 0;
     playing = queued = -1;
     voice_started = false;
@@ -345,7 +349,10 @@ bool music_open(const char *const *paths, int count, bool loop)
     return any;
 }
 
-bool music_is_open(void) { return ntracks > 0; }
+bool music_is_open(void)
+{
+    return ntracks > 0;
+}
 
 void music_play(void)
 {
@@ -366,9 +373,18 @@ void music_pause(void)
     if (voice_started) ASND_PauseVoice(MUSIC_VOICE, 1);
 }
 
-bool music_playing(void) { return !paused && ntracks > 0; }
-bool music_finished(void) { return finished; }
-double music_length_ms(void) { return length_ms; }
+bool music_playing(void)
+{
+    return !paused && ntracks > 0;
+}
+bool music_finished(void)
+{
+    return finished;
+}
+double music_length_ms(void)
+{
+    return length_ms;
+}
 
 double music_time_ms(void)
 {
@@ -389,7 +405,8 @@ double music_time_ms(void)
     IRQ_Restore(level);
     double ms = (double)frame * 1000.0 / rate;
     if (loop_music && length_ms > 0) {
-        while (ms >= length_ms) ms -= length_ms;
+        while (ms >= length_ms)
+            ms -= length_ms;
     }
     return ms;
 }
@@ -545,5 +562,6 @@ int sound_play(sound *s, float volume)
 
 void sound_stop_all(void)
 {
-    for (int v = 1; v < 16; v++) ASND_StopVoice(v);
+    for (int v = 1; v < 16; v++)
+        ASND_StopVoice(v);
 }

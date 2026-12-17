@@ -26,16 +26,16 @@ bool music_finished(void);
 void music_seek_ms(double ms);
 double music_time_ms(void);
 double music_length_ms(void);
-void music_set_volume(float v);                 /* master for the music, 0..1 */
+void music_set_volume(float v);                  /* master for the music, 0..1 */
 void music_set_track_volume(int track, float v); /* per track, 0..1 */
 void music_fade(float from, float to, float seconds);
-void audio_update(float dt);                     /* runs fades */
+void audio_update(float dt); /* runs fades */
 void audio_set_master(float music, float sfx);
 
 typedef struct sound sound;
-sound *sound_load(const char *path);  /* whole file decoded to memory */
+sound *sound_load(const char *path); /* whole file decoded to memory */
 void sound_free(sound *s);
-int  sound_play(sound *s, float volume);  /* returns the voice, or -1 */
+int sound_play(sound *s, float volume); /* returns the voice, or -1 */
 void sound_stop_all(void);
 
 #endif

@@ -22,7 +22,10 @@ static double start_ms;
 static u32 inject;
 static FILE *state_log;
 
-bool autotest_active(void) { return active; }
+bool autotest_active(void)
+{
+    return active;
+}
 
 void autotest_init(void)
 {
@@ -42,11 +45,16 @@ void autotest_init(void)
             strncpy(playreq.difficulty, n >= 3 ? c : "normal", 15);
             strncpy(playreq.variation, n >= 4 ? d : "default", 15);
         } else if (!strcmp(a, "scene") && n >= 2) {
-            if (!strcmp(b, "title")) first = SCENE_TITLE;
-            else if (!strcmp(b, "mainmenu")) first = SCENE_MAINMENU;
-            else if (!strcmp(b, "story")) first = SCENE_STORY;
-            else if (!strcmp(b, "freeplay")) first = SCENE_FREEPLAY;
-            else if (!strcmp(b, "options")) first = SCENE_OPTIONS;
+            if (!strcmp(b, "title"))
+                first = SCENE_TITLE;
+            else if (!strcmp(b, "mainmenu"))
+                first = SCENE_MAINMENU;
+            else if (!strcmp(b, "story"))
+                first = SCENE_STORY;
+            else if (!strcmp(b, "freeplay"))
+                first = SCENE_FREEPLAY;
+            else if (!strcmp(b, "options"))
+                first = SCENE_OPTIONS;
         } else if (!strcmp(a, "botplay")) {
             opt.botplay = true;
         } else if (nevents < 64 && n >= 2) {
@@ -62,7 +70,10 @@ void autotest_init(void)
     start_ms = now_ms();
 }
 
-scene_id autotest_first_scene(scene_id def) { return first != SCENE_NONE ? first : def; }
+scene_id autotest_first_scene(scene_id def)
+{
+    return first != SCENE_NONE ? first : def;
+}
 
 void autotest_log_state(const char *fmt, ...)
 {

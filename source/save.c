@@ -46,8 +46,10 @@ void save_load(void)
 static void set_num(cJSON *o, const char *k, double v)
 {
     cJSON *it = cJSON_GetObjectItem(o, k);
-    if (it) cJSON_SetNumberValue(it, v);
-    else cJSON_AddNumberToObject(o, k, v);
+    if (it)
+        cJSON_SetNumberValue(it, v);
+    else
+        cJSON_AddNumberToObject(o, k, v);
 }
 
 static void set_bool(cJSON *o, const char *k, bool v)
@@ -84,8 +86,10 @@ void save_write(void)
 
 static void score_key(char *buf, size_t n, const char *song, const char *diff, const char *var)
 {
-    if (!var || !var[0] || !strcmp(var, "default")) snprintf(buf, n, "%s:%s", song, diff);
-    else snprintf(buf, n, "%s:%s:%s", song, diff, var);
+    if (!var || !var[0] || !strcmp(var, "default"))
+        snprintf(buf, n, "%s:%s", song, diff);
+    else
+        snprintf(buf, n, "%s:%s:%s", song, diff, var);
 }
 
 int save_score(const char *song, const char *diff, const char *var)

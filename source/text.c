@@ -25,20 +25,34 @@ static afont afonts[2];
 static const char *special_prefix(char c)
 {
     switch (c) {
-    case '&': return "-andpersand-";
-    case '\'': return "-apostraphie-";
-    case '\\': return "-back slash-";
-    case ',': return "-comma-";
-    case '-': return "-dash-";
-    case '"': return "-start quote-";
-    case '!': return "-exclamation point-";
-    case '/': return "-forward slash-";
-    case '>': return "-greater than-";
-    case '<': return "-less than-";
-    case '*': return "-multiply x-";
-    case '.': return "-period-";
-    case '?': return "-question mark-";
-    default: return NULL;
+    case '&':
+        return "-andpersand-";
+    case '\'':
+        return "-apostraphie-";
+    case '\\':
+        return "-back slash-";
+    case ',':
+        return "-comma-";
+    case '-':
+        return "-dash-";
+    case '"':
+        return "-start quote-";
+    case '!':
+        return "-exclamation point-";
+    case '/':
+        return "-forward slash-";
+    case '>':
+        return "-greater than-";
+    case '<':
+        return "-less than-";
+    case '*':
+        return "-multiply x-";
+    case '.':
+        return "-period-";
+    case '?':
+        return "-question mark-";
+    default:
+        return NULL;
     }
 }
 
@@ -50,8 +64,10 @@ static void load_afont(afont *f, const char *path)
     for (int c = 33; c < 127; c++) {
         char key[64];
         const char *sp = special_prefix((char)c);
-        if (sp) snprintf(key, sizeof(key), "sparrow|%s|", sp);
-        else snprintf(key, sizeof(key), "sparrow|%c|", c);
+        if (sp)
+            snprintf(key, sizeof(key), "sparrow|%s|", sp);
+        else
+            snprintf(key, sizeof(key), "sparrow|%c|", c);
         f->anims[c] = atlas_anim(f->at, key);
         if (f->anims[c]) {
             if (isupper(c)) has_upper = true;
@@ -75,7 +91,8 @@ bool text_init(void)
 {
     vcr = atlas_get("font/vcr");
     cJSON *j = fs_json("font/vcr.json");
-    for (int i = 0; i < 128; i++) glyph_frame[i] = -1;
+    for (int i = 0; i < 128; i++)
+        glyph_frame[i] = -1;
     if (j) {
         vcr_size = jnum(j, "size", 32);
         vcr_line = jnum(j, "line", 32);
@@ -94,7 +111,8 @@ bool text_init(void)
     cJSON *ui = fs_json("ui.json");
     if (ui) {
         load_afont(&afonts[AFONT_BOLD], jstr(cJSON_GetObjectItem(ui, "fontBold"), "atlas", "img/preload/fonts/bold"));
-        load_afont(&afonts[AFONT_DEFAULT], jstr(cJSON_GetObjectItem(ui, "fontDefault"), "atlas", "img/preload/fonts/default"));
+        load_afont(&afonts[AFONT_DEFAULT],
+                   jstr(cJSON_GetObjectItem(ui, "fontDefault"), "atlas", "img/preload/fonts/default"));
         cJSON_Delete(ui);
     }
     return vcr != NULL;
@@ -152,7 +170,8 @@ void text_draw_outline(const char *s, float x, float y, float size, u32 color, u
 {
     static const float d[8][2] = {{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}};
     u32 oc = (outline & 0xffffff00) | (((outline & 0xff) * (color & 0xff)) / 255);
-    for (int i = 0; i < 8; i++) text_draw(s, x + d[i][0] * t, y + d[i][1] * t, size, oc, align);
+    for (int i = 0; i < 8; i++)
+        text_draw(s, x + d[i][0] * t, y + d[i][1] * t, size, oc, align);
     text_draw(s, x, y, size, color, align);
 }
 
@@ -180,7 +199,10 @@ float atext_width(atlas_font which, const char *s, float scale)
     return w;
 }
 
-float atext_height(atlas_font which, float scale) { return afonts[which].max_h * scale; }
+float atext_height(atlas_font which, float scale)
+{
+    return afonts[which].max_h * scale;
+}
 
 void atext_draw(atlas_font which, const char *s, float x, float y, float scale, u32 color, float time)
 {
