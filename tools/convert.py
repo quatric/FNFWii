@@ -28,7 +28,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fnfatlas as fa  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
-LIBS = ["preload", "shared", "tutorial", "week1", "week2", "week3", "week4", "week5", "week6", "week7", "weekend1", "sserafim"]
+LIBS = [
+    "preload",
+    "shared",
+    "tutorial",
+    "week1",
+    "week2",
+    "week3",
+    "week4",
+    "week5",
+    "week6",
+    "week7",
+    "weekend1",
+    "sserafim",
+]
 
 A = None  # asset root
 OUT = None
@@ -36,6 +49,7 @@ SCALE = 0.5
 
 
 # ------------------------------------------------------------------ helpers
+
 
 def jload(path):
     with open(path, encoding="utf-8-sig") as f:
@@ -95,8 +109,9 @@ class Registry:
             return None
         kind, lib, rel, base = g
         out = "img/%s/%s" % (lib, rel)
-        it = self.items.setdefault(out, {"kind": kind, "base": base, "anims": {}, "pixel": False,
-                                         "all": False, "icon": False})
+        it = self.items.setdefault(
+            out, {"kind": kind, "base": base, "anims": {}, "pixel": False, "all": False, "icon": False}
+        )
         it["pixel"] = it["pixel"] or pixel
         it["all"] = it["all"] or all_prefixes
         it["icon"] = it["icon"] or icon
@@ -120,6 +135,7 @@ def compile_item(args):
         return _compile_item(out, it, scale)
     except Exception as e:  # keep going; report at the end
         import traceback
+
         return (out, 0, "ERROR %s\n%s" % (e, traceback.format_exc()))
 
 
@@ -231,6 +247,7 @@ def split_icon(png, sc, pixel):
 
 # ------------------------------------------------------------------ data
 
+
 def lib_of_dir(d):
     return d if d in LIBS else None
 
@@ -247,20 +264,26 @@ def convert_characters(reg):
             if not a.get("prefix") and a.get("prefix") != "":
                 continue
             ap = a.get("assetPath") or base_path
-            spec = {"prefix": a.get("prefix", ""), "animType": a.get("animType") or ("framelabel" if d.get("renderType", "sparrow").endswith("animateatlas") else "sparrow"),
-                    "frameIndices": a.get("frameIndices")}
+            spec = {
+                "prefix": a.get("prefix", ""),
+                "animType": a.get("animType")
+                or ("framelabel" if d.get("renderType", "sparrow").endswith("animateatlas") else "sparrow"),
+                "frameIndices": a.get("frameIndices"),
+            }
             r = reg.use(ap, anims=[spec], pixel=pixel)
             if r is None:
                 continue
-            anims.append({
-                "name": a["name"],
-                "atlas": r[0],
-                "key": r[1][0],
-                "fps": a.get("frameRate", 24),
-                "loop": bool(a.get("looped", False)),
-                "offsets": a.get("offsets") or [0, 0],
-                "flipX": bool(a.get("flipX", False)),
-            })
+            anims.append(
+                {
+                    "name": a["name"],
+                    "atlas": r[0],
+                    "key": r[1][0],
+                    "fps": a.get("frameRate", 24),
+                    "loop": bool(a.get("looped", False)),
+                    "offsets": a.get("offsets") or [0, 0],
+                    "flipX": bool(a.get("flipX", False)),
+                }
+            )
         hi = d.get("healthIcon") or {}
         icon_id = hi.get("id") or cid
         icon_pixel = hi.get("isPixel", pixel)
@@ -297,8 +320,11 @@ def convert_characters(reg):
             sysr = reg.use("characters/abot/abotSystem", anims=[{"prefix": "", "animType": "framelabel"}])
             bg = reg.use("characters/abot/stereoBG")
             if sysr and bg:
-                c["abot"] = {"atlas": sysr[0], "bg": bg[0],
-                             "anims": [{"name": "idle", "key": sysr[1][0], "fps": 24, "loop": False, "offsets": [0, 0]}]}
+                c["abot"] = {
+                    "atlas": sysr[0],
+                    "bg": bg[0],
+                    "anims": [{"name": "idle", "key": sysr[1][0], "fps": 24, "loop": False, "offsets": [0, 0]}],
+                }
         jsave(os.path.join(OUT, "chars/%s.json" % cid), c)
         out[cid] = c
     print("characters: %d" % len(out))
@@ -340,24 +366,42 @@ def convert_stages(reg):
             at = pr.get("animType") or "sparrow"
             specs = []
             for a in pr.get("animations", []):
-                specs.append({"prefix": a.get("prefix", ""), "frameIndices": a.get("frameIndices"),
-                              "animType": a.get("animType") or ("framelabel" if at == "animateatlas" else "sparrow")})
+                specs.append(
+                    {
+                        "prefix": a.get("prefix", ""),
+                        "frameIndices": a.get("frameIndices"),
+                        "animType": a.get("animType") or ("framelabel" if at == "animateatlas" else "sparrow"),
+                    }
+                )
             r = reg.use(ap, hint=hint, anims=specs, pixel=q["isPixel"])
             if r is None:
                 continue
             q["atlas"] = r[0]
             for a, k in zip(pr.get("animations", []), r[1]):
-                q["anims"].append({"name": a["name"], "key": k, "fps": a.get("frameRate", 24),
-                                   "loop": bool(a.get("looped", False)), "offsets": a.get("offsets") or [0, 0],
-                                   "flipX": bool(a.get("flipX", False))})
+                q["anims"].append(
+                    {
+                        "name": a["name"],
+                        "key": k,
+                        "fps": a.get("frameRate", 24),
+                        "loop": bool(a.get("looped", False)),
+                        "offsets": a.get("offsets") or [0, 0],
+                        "flipX": bool(a.get("flipX", False)),
+                    }
+                )
             props.append(q)
         chars = {}
         for k, c in d.get("characters", {}).items():
-            chars[k] = {"zIndex": c.get("zIndex", 0), "position": c.get("position", [0, 0]),
-                        "cameraOffsets": c.get("cameraOffsets", [0, 0]), "scroll": c.get("scroll", [1, 1]),
-                        "scale": c.get("scale", 1.0) if c.get("scale") is not None else 1.0}
-        jsave(os.path.join(OUT, "stages/%s.json" % sid), {"name": d.get("name", sid), "cameraZoom": d.get("cameraZoom", 1.0),
-                                                          "props": props, "characters": chars})
+            chars[k] = {
+                "zIndex": c.get("zIndex", 0),
+                "position": c.get("position", [0, 0]),
+                "cameraOffsets": c.get("cameraOffsets", [0, 0]),
+                "scroll": c.get("scroll", [1, 1]),
+                "scale": c.get("scale", 1.0) if c.get("scale") is not None else 1.0,
+            }
+        jsave(
+            os.path.join(OUT, "stages/%s.json" % sid),
+            {"name": d.get("name", sid), "cameraZoom": d.get("cameraZoom", 1.0), "props": props, "characters": chars},
+        )
         n += 1
     print("stages: %d" % n)
 
@@ -379,17 +423,42 @@ def convert_levels(reg):
         title = reg.use(d.get("titleAsset", "storymenu/titles/%s" % wid))
         props = []
         for pr in d.get("props", []):
-            specs = [{"prefix": a.get("prefix", ""), "frameIndices": a.get("frameIndices"), "animType": "sparrow"} for a in pr.get("animations", [])]
+            specs = [
+                {"prefix": a.get("prefix", ""), "frameIndices": a.get("frameIndices"), "animType": "sparrow"}
+                for a in pr.get("animations", [])
+            ]
             r = reg.use(pr["assetPath"], anims=specs, pixel=bool(pr.get("isPixel", False)))
             if r is None:
                 continue
-            props.append({"atlas": r[0], "scale": pr.get("scale", 1.0), "offsets": pr.get("offsets", [0, 0]),
-                          "danceEvery": pr.get("danceEvery", 1.0),
-                          "anims": [{"name": a["name"], "key": k, "fps": a.get("frameRate", 24), "loop": bool(a.get("looped", False)),
-                                     "offsets": a.get("offsets") or [0, 0]} for a, k in zip(pr.get("animations", []), r[1])]})
-        weeks.append({"id": wid, "name": d.get("name", wid), "title": title[0] if title else None, "props": props,
-                      "background": d.get("background", "#F9CF51"), "songs": d.get("songs", []),
-                      "difficulties": d.get("difficulties", ["easy", "normal", "hard"])})
+            props.append(
+                {
+                    "atlas": r[0],
+                    "scale": pr.get("scale", 1.0),
+                    "offsets": pr.get("offsets", [0, 0]),
+                    "danceEvery": pr.get("danceEvery", 1.0),
+                    "anims": [
+                        {
+                            "name": a["name"],
+                            "key": k,
+                            "fps": a.get("frameRate", 24),
+                            "loop": bool(a.get("looped", False)),
+                            "offsets": a.get("offsets") or [0, 0],
+                        }
+                        for a, k in zip(pr.get("animations", []), r[1])
+                    ],
+                }
+            )
+        weeks.append(
+            {
+                "id": wid,
+                "name": d.get("name", wid),
+                "title": title[0] if title else None,
+                "props": props,
+                "background": d.get("background", "#F9CF51"),
+                "songs": d.get("songs", []),
+                "difficulties": d.get("difficulties", ["easy", "normal", "hard"]),
+            }
+        )
     jsave(os.path.join(OUT, "weeks.json"), weeks)
     print("weeks: %d" % len(weeks))
     return weeks
@@ -405,8 +474,12 @@ def convert_notestyles(reg):
             if not isinstance(v, dict):
                 continue
             pixel = bool(v.get("isPixel", False))
-            entry = {"scale": v.get("scale", 1.0), "offsets": v.get("offsets", [0, 0]), "isPixel": pixel,
-                     "alpha": v.get("alpha", 1.0)}
+            entry = {
+                "scale": v.get("scale", 1.0),
+                "offsets": v.get("offsets", [0, 0]),
+                "isPixel": pixel,
+                "alpha": v.get("alpha", 1.0),
+            }
             data = v.get("data", {}) or {}
             ap = v.get("assetPath")
             if k == "holdNoteCover":
@@ -436,7 +509,9 @@ def convert_notestyles(reg):
                 names = []
                 for n, s in data.items():
                     if isinstance(s, dict) and "prefix" in s:
-                        specs.append({"prefix": s["prefix"], "frameIndices": s.get("frameIndices"), "animType": "sparrow"})
+                        specs.append(
+                            {"prefix": s["prefix"], "frameIndices": s.get("frameIndices"), "animType": "sparrow"}
+                        )
                         names.append(n)
                 r = reg.use(ap, anims=specs, pixel=pixel)
                 if r:
@@ -471,8 +546,14 @@ def convert_ui(reg):
     u("fontBold", "preload:fonts/bold", all_prefixes=True)
     u("fontDefault", "preload:fonts/default", all_prefixes=True)
     u("logo", "preload:logoBumpin", [{"prefix": "logo bumpin"}])
-    u("gfTitle", "preload:gfDanceTitle", [{"prefix": "gfDance", "frameIndices": [30, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]},
-                                           {"prefix": "gfDance", "frameIndices": list(range(15, 30))}])
+    u(
+        "gfTitle",
+        "preload:gfDanceTitle",
+        [
+            {"prefix": "gfDance", "frameIndices": [30, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]},
+            {"prefix": "gfDance", "frameIndices": list(range(15, 30))},
+        ],
+    )
     u("titleEnter", "preload:title-screen-text", [{"prefix": "Idle"}, {"prefix": "Confirm"}])
     u("menuBG", "preload:menuBG")
     u("menuBGMagenta", "preload:menuBGMagenta")
@@ -523,7 +604,13 @@ def convert_songs(chars):
             if not os.path.exists(t) or os.path.getsize(t) != os.path.getsize(f):
                 shutil.copyfile(f, t)
         meta = jload(os.path.join(d, "%s-metadata.json" % sid))
-        songs.append({"id": sid, "name": meta.get("songName", sid), "variations": meta.get("playData", {}).get("songVariations", [])})
+        songs.append(
+            {
+                "id": sid,
+                "name": meta.get("songName", sid),
+                "variations": meta.get("playData", {}).get("songVariations", []),
+            }
+        )
     jsave(os.path.join(OUT, "songs.json"), songs)
     print("songs: %d" % len(songs))
 
@@ -550,7 +637,9 @@ def make_font(name, ttf, size):
         ab.add_frame(f)
     ab.anims["__glyphs"] = []
     ab.write(os.path.join(OUT, "font", name))
-    jsave(os.path.join(OUT, "font", name + ".json"), {"size": size, "line": asc + desc, "ascent": asc, "glyphs": glyphs})
+    jsave(
+        os.path.join(OUT, "font", name + ".json"), {"size": size, "line": asc + desc, "ascent": asc, "glyphs": glyphs}
+    )
 
 
 def main():
