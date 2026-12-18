@@ -204,7 +204,7 @@ int main(int argc, char **argv)
     static const char *const update_files[] = {"boot.dol", "meta.xml", "icon.png", NULL};
     WIIUPDATE_SetUpdateFiles(update_files);
     if (opt.check_updates && !autotest_active()) WIIUPDATE_Start("quatric", APP_NAME, APP_VERSION);
-    /* after a crash, the update popup first asks whether to send the report (opt-in; nothing is sent unless A is pressed) */
+    /* after a crash, the update popup asks first; nothing is sent unless A is pressed */
     if (!autotest_active()) WIIUPDATE_CrashInit(APP_NAME, APP_VERSION, CRASH_DSN, NULL);
 
     if (!have_data) {
