@@ -14,6 +14,8 @@
 #include "autotest.h"
 #include "game.h"
 
+#define CRASH_DSN "https://67aa35007061749c6c8d1d2e4cdba3bf@o107347.ingest.us.sentry.io/4512624613654528"
+
 options opt = {
     .downscroll = false,
     .ghost_tapping = false,
@@ -202,6 +204,8 @@ int main(int argc, char **argv)
     static const char *const update_files[] = {"boot.dol", "meta.xml", "icon.png", NULL};
     WIIUPDATE_SetUpdateFiles(update_files);
     if (opt.check_updates && !autotest_active()) WIIUPDATE_Start("quatric", APP_NAME, APP_VERSION);
+    /* after a crash, the update popup first asks whether to send the report (opt-in; nothing is sent unless A is pressed) */
+    if (!autotest_active()) WIIUPDATE_CrashInit(APP_NAME, APP_VERSION, CRASH_DSN, NULL);
 
     if (!have_data) {
         missing_data_screen();
