@@ -11,9 +11,9 @@ include $(DEVKITPRO)/libogc2/wii_rules
 
 TARGET   := boot
 BUILD    := build
-SOURCES  := source source/cjson libwiiinput/source
+SOURCES  := source source/cjson source/wii libwiiinput/source
 DATA     :=
-INCLUDES := source source/cjson libwiiinput/include
+INCLUDES := source source/cjson source/wii libwiiinput/include
 
 APP_VERSION ?= 0.1.3
 

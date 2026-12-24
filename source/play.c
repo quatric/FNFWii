@@ -1,5 +1,4 @@
 /* PlayState: a song, its stage, the strumlines, scoring and the HUD. */
-#include <malloc.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,6 +6,7 @@
 
 #include "autotest.h"
 #include "game.h"
+#include "plat.h"
 #include "song.h"
 #include "stage.h"
 
@@ -698,6 +698,7 @@ static void start_music(void)
     if (P.s.player_voice[0]) paths[1] = strcpy(p1, fs_path(P.s.player_voice));
     if (P.s.opp_voice[0]) paths[2] = strcpy(p2, fs_path(P.s.opp_voice));
     music_open(paths, 3, false);
+    LOG("song audio: %s | %s | %s", P.s.inst_path, P.s.player_voice, P.s.opp_voice);
     music_set_volume(1);
     music_play();
 }
@@ -846,13 +847,8 @@ static bool load_song(void)
     P.death_snd = sound_load(fs_path(P.pixel ? "snd/shared/sounds/gameplay/gameover/fnf_loss_sfx-pixel.ogg"
                                              : "snd/shared/sounds/gameplay/gameover/fnf_loss_sfx.ogg"));
     P.loaded = true;
-    {
-        struct mallinfo mi = mallinfo();
-        u32 a1 = (u32)SYS_GetArena1Hi() - (u32)SYS_GetArena1Lo(), a2 = (u32)SYS_GetArena2Hi() - (u32)SYS_GetArena2Lo();
-        LOG("loaded %s: %d notes, textures %u KB, heap free %u KB, arenas left %u+%u KB", id, P.s.nnotes,
-            (unsigned)(atlas_memory() / 1024), (unsigned)(mi.fordblks / 1024), (unsigned)(a1 / 1024),
-            (unsigned)(a2 / 1024));
-    }
+    LOG("loaded %s: %d notes, textures %u KB, memory free %u KB", id, P.s.nnotes, (unsigned)(atlas_memory() / 1024),
+        plat_free_memory_kb());
     autotest_log_state("song %s notes %d tex %uKB", id, P.s.nnotes, (unsigned)(atlas_memory() / 1024));
     reset_song_state();
     return true;

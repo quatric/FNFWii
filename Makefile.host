@@ -1,0 +1,23 @@
+# FNFWii as a desktop program (macOS / Linux, SDL2), for testing the SDL ports
+# without a console:  make -f Makefile.host  ->  build-host/fnfwii
+BUILD	:= build-host
+SOURCES	:= source source/cjson source/sdl source/mix source/stbvorbis source/host
+CC	?= cc
+CFLAGS	:= -g -O2 -Wall -Wno-unused-function -DFNF_HOST -DFNF_DEBUG $(shell sdl2-config --cflags) \
+	   -Isource -Isource/cjson -Isource/compat -Isource/sdl -Isource/stbvorbis -Isource/host/compat
+LIBS	:= $(shell sdl2-config --libs) -lm
+CFILES	:= $(foreach d,$(SOURCES),$(wildcard $(d)/*.c))
+OFILES	:= $(CFILES:%.c=$(BUILD)/%.o)
+
+$(BUILD)/fnfwii: $(OFILES)
+	$(CC) $(OFILES) $(LIBS) -o $@
+
+$(BUILD)/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -MMD -c $< -o $@
+
+clean:
+	rm -rf $(BUILD)
+
+-include $(OFILES:.o=.d)
+.PHONY: clean

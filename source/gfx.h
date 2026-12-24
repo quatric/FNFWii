@@ -1,21 +1,17 @@
-/* GX renderer: everything is drawn on a virtual 1280x720 canvas, the
+/* The renderer: everything is drawn on a virtual 1280x720 canvas, the
  * resolution the game was laid out for. On a 16:9 console it fills the
  * screen (anamorphic); on 4:3 it is letterboxed. */
 #ifndef GFX_H
 #define GFX_H
 
-#include <gccore.h>
+#include <gctypes.h>
 #include <stdbool.h>
+
+/* each platform's texture struct: at least w, h and loaded */
+#include "gfx_tex.h"
 
 #define GAME_W 1280
 #define GAME_H 720
-
-typedef struct {
-    GXTexObj obj;
-    void *data;
-    int w, h; /* texture size in pixels */
-    bool loaded;
-} texture;
 
 typedef struct {
     float x, y; /* scroll: the world point at the top-left of the view */
@@ -60,7 +56,8 @@ void gfx_draw_pts(texture *t, const float pts[8], const float uv[8], u32 rgba);
 void gfx_rect(float x, float y, float w, float h, u32 rgba);
 void gfx_set_additive(bool on);
 
-/* Saves the next finished frame's XFB (raw YUYV, fbWidth x xfbHeight) to path. */
+/* Saves the next finished frame to path, in the platform's GFX_DUMP_EXT format
+ * (Wii: the raw YUYV XFB; elsewhere a 24-bit BMP). */
 void gfx_request_dump(const char *path);
 int gfx_fb_width(void);
 int gfx_fb_height(void);

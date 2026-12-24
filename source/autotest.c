@@ -1,4 +1,5 @@
 #include "autotest.h"
+#include "gfx.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -128,15 +129,15 @@ void autotest_frame(void)
     static int last_tick = -1;
     if ((int)t != last_tick) {
         last_tick = (int)t;
-        autotest_log_state("tick scene %d music %.0f/%.0f ms open %d", game_scene(), music_time_ms(), music_length_ms(),
-                           music_is_open());
+        autotest_log_state("tick scene %d music %.0f/%.0f ms open %d frame %u", game_scene(), music_time_ms(),
+                           music_length_ms(), music_is_open(), (unsigned)gfx_frame());
     }
     for (int i = 0; i < nevents; i++) {
         at_event *e = &events[i];
         if (e->done || t < e->t) continue;
         if (!strcmp(e->cmd, "shot")) {
             char rel[96];
-            snprintf(rel, sizeof(rel), "shots/%s.yuv", e->arg[0] ? e->arg : "shot");
+            snprintf(rel, sizeof(rel), "shots/%s." GFX_DUMP_EXT, e->arg[0] ? e->arg : "shot");
             gfx_request_dump(fs_app_path(rel));
             autotest_log_state("shot %s", rel);
             e->done = true;

@@ -2,12 +2,15 @@
 
 #include <math.h>
 #include <ogc/lwp_watchdog.h>
+
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+#include "plat.h"
 
 static char root[256];
 static FILE *logfile;
@@ -30,14 +33,13 @@ bool fs_init(const char *argv0)
         /* "sd:/apps/x/boot.dol" -> "sd:/apps/x"; some loaders pass "sd:apps/..." */
         if (dir_has_data(root)) return true;
     }
-    static const char *const tries[] = {"sd:/apps/" APP_NAME, "usb:/apps/" APP_NAME, "sd:/" APP_NAME, "usb:/" APP_NAME};
-    for (unsigned i = 0; i < sizeof(tries) / sizeof(tries[0]); i++) {
-        if (dir_has_data(tries[i])) {
-            strcpy(root, tries[i]);
+    for (int i = 0; plat_data_dirs[i]; i++) {
+        if (dir_has_data(plat_data_dirs[i])) {
+            strcpy(root, plat_data_dirs[i]);
             return true;
         }
     }
-    if (!root[0]) strcpy(root, "sd:/apps/" APP_NAME);
+    if (!root[0]) strcpy(root, plat_data_dirs[0]);
     return false;
 }
 

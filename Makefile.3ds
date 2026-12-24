@@ -1,0 +1,88 @@
+#---------------------------------------------------------------------------------
+# FNFWii for the 3DS (libctru, citro3d):
+#   make -f Makefile.3ds       ->  FNFWii.3dsx
+#   make -f Makefile.3ds dist  ->  dist-3ds/3ds/FNFWii/ with the data from
+#                                  data_out-3ds/ (tools/convert.py --platform 3ds)
+#---------------------------------------------------------------------------------
+.SUFFIXES:
+ifeq ($(strip $(DEVKITARM)),)
+$(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>devkitARM")
+endif
+
+TOPDIR		?=	$(CURDIR)
+TARGET		:=	FNFWii
+BUILD		:=	build-3ds
+APP_VERSION	?=	0.1.3
+APP_TITLE	:=	FNFWii
+APP_DESCRIPTION	:=	Friday Night Funkin' for the 3DS
+APP_AUTHOR	:=	quatric
+APP_ICON	:=	$(TOPDIR)/apps/3ds/icon.png
+include $(DEVKITARM)/3ds_rules
+
+SOURCES		:=	source source/cjson source/mix source/adpcm source/ctr
+INCLUDES	:=	source source/cjson source/compat source/adpcm source/ctr
+
+ARCH	:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
+CFLAGS	=	-g -O2 -Wall -Wno-unused-function -mword-relocations -ffunction-sections $(ARCH) $(INCLUDE) \
+		-D__3DS__ -DMIX_RATE=32000 -DAPP_VERSION=\"$(APP_VERSION)\"
+ASFLAGS	=	-g $(ARCH)
+LDFLAGS	=	-specs=3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
+
+LIBS	:=	-l3dsupdate -lcitro3d -lctru -lm
+LIBDIRS	:=	$(TOPDIR)/lib3dsupdate $(CTRULIB)
+
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+
+export TOPDIR
+# the .elf stays in the build folder: every console's is called FNFWii.elf
+export OUTPUT	:=	$(CURDIR)/$(BUILD)/$(TARGET)
+export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
+export DEPSDIR	:=	$(CURDIR)/$(BUILD)
+CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
+PICAFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.v.pica)))
+export LD	:=	$(CC)
+export OFILES	:=	$(PICAFILES:.v.pica=.shbin.o) $(CFILES:.c=.o)
+export HFILES	:=	$(PICAFILES:.v.pica=_shbin.h)
+export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
+			$(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(CURDIR)/$(BUILD)
+export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
+export _3DSXFLAGS	:=	--smdh=$(CURDIR)/$(BUILD)/$(TARGET).smdh
+
+.PHONY: all clean dist libs $(BUILD)
+.DEFAULT_GOAL	:=	all
+
+all: $(BUILD)
+	@cp $(BUILD)/$(TARGET).3dsx $(BUILD)/$(TARGET).smdh .
+
+$(BUILD): libs
+	@[ -d $@ ] || mkdir -p $@
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile.3ds
+
+libs:
+	@$(MAKE) --no-print-directory -C lib3dsupdate
+
+clean:
+	@rm -fr $(BUILD) $(TARGET).elf $(TARGET).3dsx $(TARGET).smdh dist-3ds
+
+dist: all
+	@mkdir -p dist-3ds/3ds/$(TARGET)
+	@cp $(TARGET).3dsx $(TARGET).smdh dist-3ds/3ds/$(TARGET)/
+	@[ ! -d data_out-3ds ] || rsync -a --delete data_out-3ds/ dist-3ds/3ds/$(TARGET)/data/
+
+else
+
+DEPENDS	:=	$(OFILES:.o=.d)
+
+all: $(OUTPUT).3dsx
+$(OUTPUT).3dsx: $(OUTPUT).elf $(OUTPUT).smdh
+$(OUTPUT).elf: $(OFILES)
+$(OFILES): $(HFILES)
+
+%.shbin.o %_shbin.h: %.v.pica
+	@echo $(notdir $<)
+	@picasso -o $*.shbin $<
+	@bin2s -H $*_shbin.h $*.shbin | $(CC) $(ARCH) -x assembler-with-cpp -c - -o $*.shbin.o
+
+-include $(DEPENDS)
+
+endif
