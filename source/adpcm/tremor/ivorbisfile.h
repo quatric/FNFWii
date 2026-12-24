@@ -22,8 +22,8 @@ typedef struct {
     vorbis_info vi;
     long data_start;
     int block_bytes, block_frames;
-    long total; /* frames */
-    long pos;   /* next frame to return */
+    long total;  /* frames */
+    long pos;    /* next frame to return */
     long loaded; /* block held in pcm, -1 for none */
     int16_t *pcm;
     uint8_t *raw;

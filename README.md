@@ -1,6 +1,7 @@
 # FNFWii
 
-A Wii port of [Friday Night Funkin'](https://github.com/FunkinCrew/Funkin), written in C on libogc.
+A port of [Friday Night Funkin'](https://github.com/FunkinCrew/Funkin) to the Wii, written in C on libogc,
+with Wii U, Switch and 3DS builds of the same game.
 
 It reads the game's own data (characters, stages, weeks, charts, note styles) and mirrors its
 rules for timing, scoring, health, camera and character placement, so songs play the way they do
@@ -51,9 +52,29 @@ make dist
 `make dist` puts everything in `dist/apps/FNFWii` (about 800 MB with every song). Copy the
 `apps` folder to the root of an SD card or USB drive.
 
-## Testing in Dolphin
+## Other consoles
 
-`scripts/autotest.sh` boots the game in Dolphin with a scripted `autotest.txt` (scenes, button
+The controls above are for the Wii. Elsewhere the notes are on the D-pad and face buttons, and
+pause is + (START on 3DS).
+
+| Console | Toolchain and portlibs | Build | Data | Status |
+|---|---|---|---|---|
+| Wii U | devkitPPC, wut, `wiiu-sdl2`, `ppc-libvorbisidec`, `ppc-libogg` | `make -f Makefile.wiiu dist` | `data_out` (same as Wii) | builds, not yet tested |
+| Switch | devkitA64, libnx, `switch-sdl2` | `make -f Makefile.switch dist` | `data_out` (same as Wii) | builds, not yet tested |
+| 3DS | devkitARM, libctru, citro3d | `make -f Makefile.3ds dist` | `data_out-3ds` | tested in Azahar |
+
+The 3DS takes smaller art and ADPCM audio, which also needs ffmpeg:
+
+```sh
+python3 tools/convert.py --platform 3ds funkin.assets data_out-3ds
+```
+
+Each `dist` target makes a folder (`dist-wiiu`, `dist-switch`, `dist-3ds`) whose contents go to the
+root of the SD card.
+
+## Testing
+
+`scripts/autotest.sh` boots the Wii build in Dolphin with a scripted `autotest.txt` (scenes, button
 presses, seeks, screenshots) and saves the screenshots as PNGs. The scripts in `test/` cover the
 menus, a full song, story mode and game over:
 
@@ -61,6 +82,9 @@ menus, a full song, story mode and game over:
 make dist
 scripts/autotest.sh test/out/bopeebo test/bopeebo.txt
 ```
+
+The same scripts run with `scripts/azaharTest.sh` (3DS, Azahar), `scripts/cemuTest.sh` (Wii U, Cemu)
+and `scripts/hosttest.sh` (a desktop SDL2 build made with `make -f Makefile.host`).
 
 ## Credits
 

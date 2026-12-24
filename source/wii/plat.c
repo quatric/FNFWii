@@ -47,6 +47,7 @@ void plat_updates_start(const char *argv0, bool check, bool autotest)
     WIIUPDATE_SetAppPath(argv0);
     static const char *const update_files[] = {"boot.dol", "meta.xml", "icon.png", NULL};
     WIIUPDATE_SetUpdateFiles(update_files);
+    WIIUPDATE_SetAssetName("FNFWii.zip"); /* releases also carry zips for other consoles */
     if (autotest) return;
     if (check) WIIUPDATE_Start("quatric", APP_NAME, APP_VERSION);
     /* after a crash, the update popup asks first; nothing is sent unless A is pressed */

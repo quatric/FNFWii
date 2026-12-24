@@ -16,9 +16,7 @@ static u32 raw_down;
 static u32 nav_out, nav_dir;
 static double nav_next;
 
-void in_init(void)
-{
-}
+void in_init(void) {}
 
 void in_update(void)
 {

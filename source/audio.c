@@ -23,7 +23,7 @@ typedef struct {
     int channels;
     int src_rate;
     double phase; /* position of the next output frame, in source frames after `carry` */
-    int ncarry;  /* source frames read but not used yet (0 before the first read) */
+    int ncarry;   /* source frames read but not used yet (0 before the first read) */
     s16 carry[4];
     float vol, vol_now;
 } track;
