@@ -1,20 +1,13 @@
-/* FNFWii: Friday Night Funkin' for the Wii. */
-#include <fat.h>
-#include <gccore.h>
-#include <input_wii.h>
+/* FNFWii: Friday Night Funkin' for Nintendo consoles. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include <wiiupdate.h>
-#include <wiiuse/wpad.h>
 
 #include "atlas.h"
 #include "autotest.h"
 #include "game.h"
-
-#define CRASH_DSN "https://67aa35007061749c6c8d1d2e4cdba3bf@o107347.ingest.us.sentry.io/4512624613654528"
+#include "plat.h"
 
 options opt = {
     .downscroll = false,
@@ -34,21 +27,6 @@ static float fade = 1.0f; /* 1 = black */
 static int fade_dir = -1; /* -1 fading in, +1 fading out */
 static float elapsed_total;
 static sound *snd_scroll, *snd_confirm, *snd_cancel;
-static bool power_off, reset_pressed;
-
-static void on_power(void)
-{
-    power_off = true;
-}
-static void on_reset(void)
-{
-    reset_pressed = true;
-}
-static void on_wpad_power(s32 chan)
-{
-    (void)chan;
-    power_off = true;
-}
 
 scene_id game_scene(void)
 {
@@ -111,7 +89,7 @@ void options_apply(void)
     else if (opt.widescreen == 2)
         gfx_set_widescreen(false);
     else
-        gfx_set_widescreen(CONF_GetAspectRatio() == CONF_ASPECT_16_9);
+        gfx_set_widescreen(plat_widescreen_auto());
 }
 
 static void scene_call(scene_id s, int what, float dt)
@@ -147,7 +125,7 @@ static void draw_box(float x, float y, float w, float h)
 }
 
 /* The update notice from libwiiupdate, drawn over any scene. */
-static void draw_update_popup(const wiiupdate_popup *pop)
+static void draw_update_popup(const plat_popup *pop)
 {
     gfx_set_camera(NULL);
     gfx_rect(0, 0, GAME_W, GAME_H, rgba(0, 0, 0, 140));
@@ -167,16 +145,15 @@ static void missing_data_screen(void)
 {
     for (;;) {
         in_update();
-        if (in_pressed() & (ACT_HOME | ACT_ACCEPT | ACT_BACK) || power_off || reset_pressed) break;
+        if (in_pressed() & (ACT_HOME | ACT_ACCEPT | ACT_BACK) || plat_quit_requested()) break;
         gfx_begin();
         gfx_rect(0, 0, GAME_W, GAME_H, rgba(20, 0, 30, 255));
         text_draw("FNFWii " APP_VERSION, GAME_W / 2, 140, 48, 0xffffffff, ALIGN_CENTER);
         text_draw("The game data was not found.", GAME_W / 2, 260, 32, 0xff8080ff, ALIGN_CENTER);
         text_draw("Build it on a computer from your copy of the game's assets:\n\n"
-                  "  python3 tools/convert.py Funkin.assets data\n\n"
-                  "and copy the data folder next to boot.dol\n"
-                  "(sd:/apps/FNFWii/data).",
+                  "  python3 tools/convert.py Funkin.assets data",
                   GAME_W / 2, 330, 24, 0xffffffff, ALIGN_CENTER);
+        text_draw(plat_data_hint, GAME_W / 2, 440, 24, 0xffffffff, ALIGN_CENTER);
         text_draw("Press A or HOME to exit.", GAME_W / 2, 600, 24, 0xffff66ff, ALIGN_CENTER);
         gfx_end();
     }
@@ -186,10 +163,7 @@ int main(int argc, char **argv)
 {
     gfx_init();
     in_init();
-    fatInitDefault();
-    SYS_SetPowerCallback(on_power);
-    SYS_SetResetCallback(on_reset);
-    WPAD_SetPowerButtonCallback(on_wpad_power);
+    plat_init();
     audio_init();
 
     bool have_data = fs_init(argc > 0 ? argv[0] : NULL);
@@ -200,12 +174,7 @@ int main(int argc, char **argv)
     save_load();
     options_apply();
 
-    WIIUPDATE_SetAppPath(argc > 0 ? argv[0] : NULL);
-    static const char *const update_files[] = {"boot.dol", "meta.xml", "icon.png", NULL};
-    WIIUPDATE_SetUpdateFiles(update_files);
-    if (opt.check_updates && !autotest_active()) WIIUPDATE_Start("quatric", APP_NAME, APP_VERSION);
-    /* after a crash, the update popup asks first; nothing is sent unless A is pressed */
-    if (!autotest_active()) WIIUPDATE_CrashInit(APP_NAME, APP_VERSION, CRASH_DSN, NULL);
+    plat_updates_start(argc > 0 ? argv[0] : NULL, opt.check_updates, autotest_active());
 
     if (!have_data) {
         missing_data_screen();
@@ -232,16 +201,16 @@ int main(int argc, char **argv)
 
         in_update();
         autotest_input();
-        if (power_off || reset_pressed) break;
+        if (plat_quit_requested()) break;
 
         audio_update(dt);
         gfx_begin();
         /* the update popup takes the controls while it is open */
-        wiiupdate_popup pop;
-        int pst = WIIUPDATE_Popup(in_raw_down(), &pop);
-        bool popup_open = pst == WIIUPDATE_POPUP_OPEN;
-        if (pst == WIIUPDATE_POPUP_EXIT) game_switch(SCENE_QUIT);
-        /* HOME leaves the game from any scene, like any other Wii app */
+        plat_popup pop;
+        int pst = plat_popup_update(in_raw_down(), &pop);
+        bool popup_open = pst == PLAT_POPUP_OPEN;
+        if (pst == PLAT_POPUP_EXIT) game_switch(SCENE_QUIT);
+        /* HOME leaves the game from any scene, like any other app on the console */
         if (!popup_open && (in_pressed() & ACT_HOME)) game_switch(SCENE_QUIT);
         if (!popup_open && fade_dir <= 0 && pending == SCENE_NONE)
             scene_call(current, 1, dt);
@@ -282,13 +251,6 @@ int main(int argc, char **argv)
 
 out:
     audio_shutdown();
-    /* WPAD_Shutdown frees the Wii Remote state while the Bluetooth stack can
-     * still deliver events for it, which crashes in libogc's __wpad_eventCB.
-     * Disconnect the remotes first and let their events drain. */
-    for (int ch = 0; ch < WPAD_MAX_WIIMOTES; ch++)
-        WPAD_Disconnect(ch);
-    usleep(300000);
-    INPUT_Shutdown();
-    if (power_off) SYS_ResetSystem(SYS_POWEROFF, 0, 0);
+    plat_exit();
     return 0;
 }

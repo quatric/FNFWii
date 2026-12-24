@@ -136,7 +136,7 @@ void autotest_frame(void)
         if (e->done || t < e->t) continue;
         if (!strcmp(e->cmd, "shot")) {
             char rel[96];
-            snprintf(rel, sizeof(rel), "shots/%s.yuv", e->arg[0] ? e->arg : "shot");
+            snprintf(rel, sizeof(rel), "shots/%s." GFX_DUMP_EXT, e->arg[0] ? e->arg : "shot");
             gfx_request_dump(fs_app_path(rel));
             autotest_log_state("shot %s", rel);
             e->done = true;
