@@ -59,8 +59,8 @@ pause is + (START on 3DS).
 
 | Console | Toolchain and portlibs | Build | Data | Status |
 |---|---|---|---|---|
-| Wii U | devkitPPC, wut, `wiiu-sdl2`, `ppc-libvorbisidec`, `ppc-libogg` | `make -f Makefile.wiiu dist` | `data_out` (same as Wii) | builds, not yet tested |
-| Switch | devkitA64, libnx, `switch-sdl2` | `make -f Makefile.switch dist` | `data_out` (same as Wii) | builds, not yet tested |
+| Wii U | devkitPPC, wut, `wiiu-sdl2`, `ppc-libvorbisidec`, `ppc-libogg` | `make -f Makefile.wiiu dist` | `data_out` (same as Wii) | tested in Cemu |
+| Switch | devkitA64, libnx, `switch-sdl2` | `make -f Makefile.switch dist` | `data_out` (same as Wii) | tested in Ryujinx 1.4.0 |
 | 3DS | devkitARM, libctru, citro3d | `make -f Makefile.3ds dist` | `data_out-3ds` | tested in Azahar |
 
 The 3DS takes smaller art and ADPCM audio, which also needs ffmpeg:
@@ -83,8 +83,10 @@ make dist
 scripts/autotest.sh test/out/bopeebo test/bopeebo.txt
 ```
 
-The same scripts run with `scripts/azaharTest.sh` (3DS, Azahar), `scripts/cemuTest.sh` (Wii U, Cemu)
-and `scripts/hosttest.sh` (a desktop SDL2 build made with `make -f Makefile.host`).
+The same scripts run with `scripts/azaharTest.sh` (3DS, Azahar), `scripts/cemuTest.sh` (Wii U, Cemu),
+`scripts/ryujinxTest.sh` (Switch, Ryujinx) and `scripts/hosttest.sh` (a desktop SDL2 build made with
+`make -f Makefile.host`). The Cemu and Ryujinx scripts are macOS only: they capture the emulator's
+window.
 
 ## Credits
 

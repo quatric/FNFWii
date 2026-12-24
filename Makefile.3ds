@@ -34,7 +34,8 @@ LIBDIRS	:=	$(TOPDIR)/lib3dsupdate $(CTRULIB)
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
 export TOPDIR
-export OUTPUT	:=	$(CURDIR)/$(TARGET)
+# the .elf stays in the build folder: every console's is called FNFWii.elf
+export OUTPUT	:=	$(CURDIR)/$(BUILD)/$(TARGET)
 export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
 export DEPSDIR	:=	$(CURDIR)/$(BUILD)
 CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
@@ -45,12 +46,13 @@ export HFILES	:=	$(PICAFILES:.v.pica=_shbin.h)
 export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 			$(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(CURDIR)/$(BUILD)
 export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
-export _3DSXFLAGS	:=	--smdh=$(CURDIR)/$(TARGET).smdh
+export _3DSXFLAGS	:=	--smdh=$(CURDIR)/$(BUILD)/$(TARGET).smdh
 
 .PHONY: all clean dist libs $(BUILD)
 .DEFAULT_GOAL	:=	all
 
 all: $(BUILD)
+	@cp $(BUILD)/$(TARGET).3dsx $(BUILD)/$(TARGET).smdh .
 
 $(BUILD): libs
 	@[ -d $@ ] || mkdir -p $@

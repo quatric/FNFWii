@@ -40,7 +40,8 @@ LIBDIRS	:=	$(TOPDIR)/libwiiuinput $(TOPDIR)/libwiiuupdate $(PORTLIBS) $(WUT_ROOT
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 
 export TOPDIR
-export OUTPUT	:=	$(CURDIR)/$(TARGET)
+# the .elf stays in the build folder: every console's is called FNFWii.elf
+export OUTPUT	:=	$(CURDIR)/$(BUILD)/$(TARGET)
 export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
 export DEPSDIR	:=	$(CURDIR)/$(BUILD)
 CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
@@ -54,7 +55,8 @@ export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 .DEFAULT_GOAL	:=	all
 
 all: $(BUILD)
-	@$(MAKE) --no-print-directory -f $(CURDIR)/Makefile.wiiu $(TARGET).wuhb BUILD=$(BUILD)
+	@$(MAKE) --no-print-directory -f $(CURDIR)/Makefile.wiiu $(BUILD)/$(TARGET).wuhb BUILD=$(BUILD)
+	@cp $(BUILD)/$(TARGET).rpx $(BUILD)/$(TARGET).wuhb .
 
 $(BUILD): libs
 	@[ -d $@ ] || mkdir -p $@
