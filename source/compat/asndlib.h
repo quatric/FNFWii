@@ -21,7 +21,9 @@
 #define VOICE_MONO_16BIT   1
 #define VOICE_STEREO_16BIT 3
 
-#define MIX_RATE           48000
+#ifndef MIX_RATE
+#define MIX_RATE 48000 /* the handhelds mix at their audio files' rate */
+#endif
 
 typedef void (*ASNDVoiceCallback)(int32_t voice);
 

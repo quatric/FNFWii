@@ -16,3 +16,6 @@
 [submodule "libswitchupdate"]
 	path = libswitchupdate
 	url = https://github.com/quatric/libswitchupdate.git
+[submodule "lib3dsupdate"]
+	path = lib3dsupdate
+	url = https://github.com/quatric/lib3dsupdate.git

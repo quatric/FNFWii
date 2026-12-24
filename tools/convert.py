@@ -11,6 +11,9 @@ of a desktop build).
 Then copy out/ to the SD card as sd:/apps/FNFWii/data/ (the folder
 next to boot.dol).
 
+The handhelds need their own data (--platform 3ds or nds): smaller art and
+IMA ADPCM audio, which also needs ffmpeg.
+
 Needs Python 3.8+ and Pillow (pip install pillow).
 """
 
@@ -20,9 +23,10 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fnfatlas as fa  # noqa: E402
@@ -46,6 +50,15 @@ LIBS = [
 A = None  # asset root
 OUT = None
 SCALE = 0.5
+
+# per platform: art scale and, for ADPCM, (sample rate, music channels)
+PLATFORMS = {
+    "wii": {"scale": 0.5, "adpcm": None},  # also Wii U and Switch
+    "3ds": {"scale": 0.32, "adpcm": (32000, 2)},  # 1280x720 on a 400x225 picture
+    "nds": {"scale": 0.2, "adpcm": (22050, 1)},  # 1280x720 on 256x144
+}
+ADPCM = None
+AUDIO_JOBS = []
 
 
 # ------------------------------------------------------------------ helpers
@@ -574,6 +587,44 @@ def convert_ui(reg):
     jsave(os.path.join(OUT, "ui.json"), ui)
 
 
+def add_audio(src, dst):
+    """Copies a song or sound, or queues its ADPCM transcode for the handhelds."""
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if not ADPCM:
+        if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(src):
+            shutil.copyfile(src, dst)
+        return
+    rate, channels = ADPCM
+    name = os.path.basename(src)
+    music = os.sep + "music" + os.sep in src or name.startswith("Inst")
+    AUDIO_JOBS.append((src, dst, rate, channels if music else 1))
+
+
+def transcode(job):
+    src, dst, rate, channels = job
+    if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src):
+        return None
+    tmp = dst + ".tmp"
+    r = subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", src, "-ar", str(rate), "-ac", str(channels)]
+        + ["-c:a", "adpcm_ima_wav", "-f", "wav", tmp],
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode:
+        return "%s: %s" % (src, r.stderr.strip())
+    os.replace(tmp, dst)
+    return None
+
+
+def run_audio_jobs(jobs):
+    with ThreadPoolExecutor(max_workers=jobs) as ex:
+        errors = [e for e in ex.map(transcode, AUDIO_JOBS) if e]
+    print("transcoded %d files to ADPCM, %d errors" % (len(AUDIO_JOBS), len(errors)))
+    for e in errors:
+        print(e)
+
+
 def copy_audio():
     n = 0
     for lib in LIBS:
@@ -581,10 +632,7 @@ def copy_audio():
             root = os.path.join(A, lib, sub)
             for p in glob.glob(os.path.join(root, "**/*.ogg"), recursive=True):
                 rel = os.path.relpath(p, root)
-                dst = os.path.join(OUT, "snd", lib, sub, rel)
-                if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(p):
-                    os.makedirs(os.path.dirname(dst), exist_ok=True)
-                    shutil.copyfile(p, dst)
+                add_audio(p, os.path.join(OUT, "snd", lib, sub, rel))
                 n += 1
     print("sounds and music: %d files" % n)
 
@@ -600,9 +648,7 @@ def convert_songs(chars):
         for f in glob.glob(os.path.join(d, "*.json")):
             shutil.copyfile(f, os.path.join(dst, os.path.basename(f)))
         for f in glob.glob(os.path.join(A, "songs", sid, "*.ogg")):
-            t = os.path.join(dst, os.path.basename(f))
-            if not os.path.exists(t) or os.path.getsize(t) != os.path.getsize(f):
-                shutil.copyfile(f, t)
+            add_audio(f, os.path.join(dst, os.path.basename(f)))
         meta = jload(os.path.join(d, "%s-metadata.json" % sid))
         songs.append(
             {
@@ -643,18 +689,20 @@ def make_font(name, ttf, size):
 
 
 def main():
-    global A, OUT, SCALE
+    global A, OUT, SCALE, ADPCM
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("assets", help="Funkin.assets checkout (has preload/, shared/, songs/ ...)")
     ap.add_argument("out", help="output folder (copy to sd:/apps/FNFWii/data)")
-    ap.add_argument("--scale", type=float, default=0.5, help="texture scale (default 0.5)")
+    ap.add_argument("--platform", choices=PLATFORMS, default="wii", help="console the data is for (default wii)")
+    ap.add_argument("--scale", type=float, help="texture scale (default per platform: 0.5, 3ds 0.32, nds 0.2)")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--only", help="only build graphics whose output path contains this text")
     ap.add_argument("--no-audio", action="store_true", help="skip copying songs and sounds")
     args = ap.parse_args()
     A = os.path.abspath(args.assets)
     OUT = os.path.abspath(args.out)
-    SCALE = args.scale
+    SCALE = args.scale or PLATFORMS[args.platform]["scale"]
+    ADPCM = PLATFORMS[args.platform]["adpcm"]
     if not os.path.isdir(os.path.join(A, "preload", "data")):
         sys.exit("%s does not look like the Funkin assets folder (no preload/data)" % A)
     os.makedirs(OUT, exist_ok=True)
@@ -670,6 +718,7 @@ def main():
     if not args.no_audio:
         convert_songs(chars)
         copy_audio()
+        run_audio_jobs(args.jobs)
     items = [(k, v, SCALE) for k, v in sorted(reg.items.items()) if not args.only or args.only in k]
     print("graphics: %d" % len(items))
     total = 0

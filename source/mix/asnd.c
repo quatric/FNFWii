@@ -89,8 +89,17 @@ static void mix_chunk(int16_t *out, int count)
                 if (vc->state != SND_WORKING || !vc->buf) break;
                 f = 0;
             }
+            /* linear interpolation towards the next frame of this buffer */
+            uint32_t g = f + 1 < vc->frames ? f + 1 : f;
+            int k = (int)(vc->pos & 0xffff) >> 1; /* 0..32767 */
             int l = stereo ? vc->buf[f * 2] : vc->buf[f];
             int r = stereo ? vc->buf[f * 2 + 1] : l;
+            if (k) {
+                int l1 = stereo ? vc->buf[g * 2] : vc->buf[g];
+                int r1 = stereo ? vc->buf[g * 2 + 1] : l1;
+                l += (l1 - l) * k >> 15;
+                r += (r1 - r) * k >> 15;
+            }
             mixbuf[i * 2] += l * vc->vol_l >> 8;
             mixbuf[i * 2 + 1] += r * vc->vol_r >> 8;
             vc->pos += vc->step;
