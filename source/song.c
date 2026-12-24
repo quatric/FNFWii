@@ -38,6 +38,20 @@ static void pick_audio(char *out, size_t n, const char *id, const char *base, co
     if (fs_exists(rel)) strncpy(out, rel, n - 1);
 }
 
+/* A character without vocals of its own uses its base character's, one "-suffix" at
+ * a time: bf-car sings Voices-bf, senpai-angry Voices-senpai, pico-playable Voices-pico. */
+static void pick_voice(char *out, size_t n, const char *id, const char *character, const char *var)
+{
+    char base[96];
+    snprintf(base, sizeof(base), "Voices-%s", character);
+    for (;;) {
+        pick_audio(out, n, id, base, var);
+        char *dash = strrchr(base + strlen("Voices-"), '-');
+        if (out[0] || !dash) return;
+        *dash = 0;
+    }
+}
+
 bool song_load_meta(song *s, const char *id, const char *variation)
 {
     memset(s, 0, sizeof(*s));
@@ -75,23 +89,15 @@ bool song_load_meta(song *s, const char *id, const char *variation)
         if (fs_exists(rel)) strncpy(s->inst_path, rel, sizeof(s->inst_path) - 1);
     }
     if (!s->inst_path[0]) pick_audio(s->inst_path, sizeof(s->inst_path), id, "Inst", var);
-    char base[96];
     cJSON *pv = cJSON_GetObjectItem(ch, "playerVocals");
     cJSON *ov = cJSON_GetObjectItem(ch, "opponentVocals");
     const char *pvc =
         cJSON_IsArray(pv) && cJSON_GetArraySize(pv) > 0 ? cJSON_GetArrayItem(pv, 0)->valuestring : s->player;
     const char *ovc =
         cJSON_IsArray(ov) && cJSON_GetArraySize(ov) > 0 ? cJSON_GetArrayItem(ov, 0)->valuestring : s->opponent;
-    snprintf(base, sizeof(base), "Voices-%s", pvc);
-    pick_audio(s->player_voice, sizeof(s->player_voice), id, base, var);
-    /* "pico-playable" has no vocals of its own: they are Voices-pico */
-    char *pl = strstr(base, "-playable");
-    if (!s->player_voice[0] && pl) {
-        *pl = 0;
-        pick_audio(s->player_voice, sizeof(s->player_voice), id, base, var);
-    }
-    snprintf(base, sizeof(base), "Voices-%s", ovc);
-    pick_audio(s->opp_voice, sizeof(s->opp_voice), id, base, var);
+    pick_voice(s->player_voice, sizeof(s->player_voice), id, pvc, var);
+    pick_voice(s->opp_voice, sizeof(s->opp_voice), id, ovc, var);
+    if (!strcmp(s->player_voice, s->opp_voice)) s->opp_voice[0] = 0; /* never mix one file twice */
     if (!s->player_voice[0] && !s->opp_voice[0])
         pick_audio(s->player_voice, sizeof(s->player_voice), id, "Voices", var);
 

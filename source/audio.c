@@ -23,8 +23,8 @@ typedef struct {
     int channels;
     int src_rate;
     double phase; /* position of the next output frame, in source frames after `carry` */
-    bool primed;
-    s16 carry[2];
+    int ncarry;  /* source frames read but not used yet (0 before the first read) */
+    s16 carry[4];
     float vol, vol_now;
 } track;
 
@@ -129,22 +129,10 @@ static int read_track(track *t, s16 *out, int frames)
 {
     if (t->src_rate == rate || t->src_rate <= 0) return read_raw(t, out, frames);
     double ratio = (double)t->src_rate / rate;
-    if (!t->primed) {
-        s16 f[2];
-        if (read_raw(t, f, 1) < 1) {
-            memset(out, 0, frames * 4);
-            return 0;
-        }
-        t->carry[0] = f[0];
-        t->carry[1] = f[1];
-        t->phase = 0;
-        t->primed = true;
-    }
     int need = (int)(t->phase + frames * ratio) + 2; /* entries in rs_src, carry included */
     if (need > BUF_FRAMES * 3) need = BUF_FRAMES * 3;
-    rs_src[0] = t->carry[0];
-    rs_src[1] = t->carry[1];
-    int got = read_raw(t, rs_src + 2, need - 1);
+    memcpy(rs_src, t->carry, t->ncarry * 4);
+    int got = read_raw(t, rs_src + t->ncarry * 2, need - t->ncarry);
     if (got == 0) {
         memset(out, 0, frames * 4);
         return 0;
@@ -161,9 +149,9 @@ static int read_track(track *t, s16 *out, int frames)
     }
     double np = t->phase + frames * ratio;
     int used = (int)np;
-    if (used > need - 1) used = need - 1;
-    t->carry[0] = rs_src[used * 2];
-    t->carry[1] = rs_src[used * 2 + 1];
+    if (used < need - 2) used = need - 2; /* carry holds two frames */
+    t->ncarry = need - used;
+    memcpy(t->carry, rs_src + used * 2, t->ncarry * 4);
     t->phase = np - used;
     return frames;
 }
@@ -195,7 +183,8 @@ static void decode_one(mixbuf *b)
             if (tracks[t].open) {
                 ov_pcm_seek(&tracks[t].vf, 0);
                 tracks[t].eof = false;
-                tracks[t].primed = false;
+                tracks[t].phase = 0;
+                tracks[t].ncarry = 0;
             }
         /* the rest of this buffer stays silent; a seamless loop is not needed for menu music */
         frames_main = BUF_FRAMES;
@@ -421,7 +410,8 @@ void music_seek_ms(double ms)
         if (tracks[i].open) {
             ov_time_seek(&tracks[i].vf, (ogg_int64_t)ms);
             tracks[i].eof = false;
-            tracks[i].primed = false;
+            tracks[i].phase = 0;
+            tracks[i].ncarry = 0;
         }
     u64 frame = (u64)(ms * rate / 1000.0);
     if (tracks[main_t].open) frame = ov_pcm_tell(&tracks[main_t].vf);

@@ -698,6 +698,7 @@ static void start_music(void)
     if (P.s.player_voice[0]) paths[1] = strcpy(p1, fs_path(P.s.player_voice));
     if (P.s.opp_voice[0]) paths[2] = strcpy(p2, fs_path(P.s.opp_voice));
     music_open(paths, 3, false);
+    LOG("song audio: %s | %s | %s", P.s.inst_path, P.s.player_voice, P.s.opp_voice);
     music_set_volume(1);
     music_play();
 }
