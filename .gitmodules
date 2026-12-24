@@ -4,3 +4,15 @@
 [submodule "libwiiupdate"]
 	path = libwiiupdate
 	url = https://github.com/quatric/libwiiupdate.git
+[submodule "libwiiuinput"]
+	path = libwiiuinput
+	url = https://github.com/quatric/libwiiuinput.git
+[submodule "libwiiuupdate"]
+	path = libwiiuupdate
+	url = https://github.com/quatric/libwiiuupdate.git
+[submodule "libswitchinput"]
+	path = libswitchinput
+	url = https://github.com/quatric/libswitchinput.git
+[submodule "libswitchupdate"]
+	path = libswitchupdate
+	url = https://github.com/quatric/libswitchupdate.git
