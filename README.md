@@ -99,3 +99,7 @@ Friday Night Funkin' is by The Funkin' Crew Inc. This port is not affiliated wit
 
 - Email: quatricsoftware@gmail.com
 - Discord: https://discord.gg/GDsUqK498S
+
+---
+
+More open-source projects from [quatric software](https://quatricsoftware.com/).
